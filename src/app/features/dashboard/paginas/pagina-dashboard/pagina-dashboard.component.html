@@ -17,6 +17,14 @@
         Actualizar resumen
       </app-boton>
       <app-boton
+        variante="secundario"
+        [deshabilitado]="!empresaSeleccionadaId || descargandoReporteEjecutivo"
+        [cargando]="descargandoReporteEjecutivo"
+        (alHacerClic)="descargarReporteEjecutivo()"
+      >
+        Descargar reporte ejecutivo
+      </app-boton>
+      <app-boton
         *appSiTieneRol="['ADMINISTRADOR', 'AUDITOR_SST']"
         variante="primario"
         (alHacerClic)="mostrarNuevaAutoevaluacion()"

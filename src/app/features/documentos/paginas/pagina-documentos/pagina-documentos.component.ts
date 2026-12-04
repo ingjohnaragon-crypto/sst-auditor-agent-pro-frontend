@@ -21,6 +21,7 @@ import { mensajeErrorHttp } from '../../../archivos/utilidades/mensaje-error-htt
 import { validarArchivoDocumental } from '../../../archivos/utilidades/validar-archivo-documental';
 import type { Empresa } from '../../../diagnostico/modelos';
 import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
+import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import { ListaDocumentosFaseComponent } from '../../componentes/lista-documentos-fase/lista-documentos-fase.component';
 import { PestanasFasePhvaComponent } from '../../componentes/pestanas-fase-phva/pestanas-fase-phva.component';
 import type {
@@ -51,6 +52,7 @@ import { calcularAvanceDocumentos } from '../../utilidades/avance-documentos';
 export class PaginaDocumentosComponent implements OnInit, OnDestroy {
   private readonly empresasApi = inject(ServicioEmpresas);
   private readonly documentosApi = inject(ServicioDocumentosEmpresa);
+  private readonly reportesPdf = inject(ServicioReportesPdf);
   private readonly autenticacion = inject(ServicioAutenticacion);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly suscripciones = new Subscription();
@@ -65,6 +67,7 @@ export class PaginaDocumentosComponent implements OnInit, OnDestroy {
   subiendoTipoId: string | null = null;
   descargandoTipoId: string | null = null;
   revisandoTipoId: string | null = null;
+  descargandoActa = false;
   mensajeError = '';
   mensajeExito = '';
   errorCarga: string | null = null;
@@ -209,6 +212,28 @@ export class PaginaDocumentosComponent implements OnInit, OnDestroy {
             this.mensajeError = this.errorCarga;
             this.cdr.markForCheck();
           },
+        })
+    );
+  }
+
+  descargarActaCopasst(): void {
+    if (!this.empresaSeleccionadaId || this.descargandoActa) {
+      return;
+    }
+    this.descargandoActa = true;
+    this.mensajeError = '';
+    this.suscripciones.add(
+      this.reportesPdf
+        .descargarActaCopasst(this.empresaSeleccionadaId)
+        .pipe(
+          finalize(() => {
+            this.descargandoActa = false;
+            this.cdr.markForCheck();
+          })
+        )
+        .subscribe({
+          next: ({ blob, nombre }) => dispararDescargaBlob(blob, nombre),
+          error: (error: unknown) => this.mostrarError(error),
         })
     );
   }

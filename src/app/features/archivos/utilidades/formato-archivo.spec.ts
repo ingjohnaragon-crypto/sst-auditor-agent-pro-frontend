@@ -1,4 +1,8 @@
-import { dispararDescargaBlob, formatearTamanoBytes } from './formato-archivo';
+import {
+  dispararDescargaBlob,
+  formatearTamanoBytes,
+  nombreDesdeContentDisposition,
+} from './formato-archivo';
 
 describe('formato-archivo', () => {
   it('should formatear bytes, KB y MB', () => {
@@ -31,5 +35,36 @@ describe('formato-archivo', () => {
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:mock');
     createElement.mockRestore();
     appendChild.mockRestore();
+  });
+
+  describe('nombreDesdeContentDisposition', () => {
+    it('should usar fallback si no hay header', () => {
+      expect(nombreDesdeContentDisposition(null, 'reporte.pdf')).toBe('reporte.pdf');
+      expect(nombreDesdeContentDisposition('  ', 'reporte.pdf')).toBe('reporte.pdf');
+    });
+
+    it('should parsear filename entre comillas', () => {
+      expect(
+        nombreDesdeContentDisposition(
+          'attachment; filename="evaluacion-inicial.pdf"',
+          'fallback.pdf'
+        )
+      ).toBe('evaluacion-inicial.pdf');
+    });
+
+    it('should preferir filename* UTF-8', () => {
+      expect(
+        nombreDesdeContentDisposition(
+          "attachment; filename=\"plain.pdf\"; filename*=UTF-8''acta%20COPASST.pdf",
+          'fallback.pdf'
+        )
+      ).toBe('acta COPASST.pdf');
+    });
+
+    it('should parsear filename sin comillas', () => {
+      expect(
+        nombreDesdeContentDisposition('attachment; filename=reporte-ejecutivo.pdf', 'x.pdf')
+      ).toBe('reporte-ejecutivo.pdf');
+    });
   });
 });

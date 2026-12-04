@@ -10,6 +10,7 @@ import {
 import { FormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
 import {
   AlertaComponent,
@@ -26,6 +27,15 @@ import {
 
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { SiTieneRolDirective } from '../../../../shared/directivas/si-tiene-rol.directive';
+import { dispararDescargaBlob } from '../../../archivos/utilidades/formato-archivo';
+import { mensajeErrorHttp as mensajeErrorDescarga } from '../../../archivos/utilidades/mensaje-error-http';
+import { PanelCumplimientoPhvaComponent } from '../../../diagnostico/componentes/panel-cumplimiento-phva/panel-cumplimiento-phva.component';
+import type { Empresa, RespuestaCumplimientoPhva } from '../../../diagnostico/modelos';
+import { ServicioAutoevaluaciones } from '../../../diagnostico/servicios/servicio-autoevaluaciones';
+import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
+import { mensajeErrorHttp } from '../../../diagnostico/utilidades/mensaje-error-http';
+import { seleccionarAutoevaluacionMasReciente } from '../../../diagnostico/utilidades/seleccionar-autoevaluacion-mas-reciente';
+import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import { BarrasDistribucionRiesgosComponent } from '../../componentes/barras-distribucion-riesgos/barras-distribucion-riesgos.component';
 import { TarjetaResumenComponent } from '../../componentes/tarjeta-resumen/tarjeta-resumen.component';
 import type {
@@ -39,12 +49,6 @@ import type {
 } from '../../modelos/resumen-ejecutivo.model';
 import { ServicioResumenEjecutivo } from '../../servicios/servicio-resumen-ejecutivo';
 import { ServicioResumenHome } from '../../servicios/servicio-resumen-home';
-import { PanelCumplimientoPhvaComponent } from '../../../diagnostico/componentes/panel-cumplimiento-phva/panel-cumplimiento-phva.component';
-import type { Empresa, RespuestaCumplimientoPhva } from '../../../diagnostico/modelos';
-import { ServicioAutoevaluaciones } from '../../../diagnostico/servicios/servicio-autoevaluaciones';
-import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
-import { mensajeErrorHttp } from '../../../diagnostico/utilidades/mensaje-error-http';
-import { seleccionarAutoevaluacionMasReciente } from '../../../diagnostico/utilidades/seleccionar-autoevaluacion-mas-reciente';
 
 @Component({
   selector: 'app-pagina-dashboard',
@@ -74,6 +78,7 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
   private readonly resumenEjecutivo = inject(ServicioResumenEjecutivo);
   private readonly empresasApi = inject(ServicioEmpresas);
   private readonly autoevaluacionesApi = inject(ServicioAutoevaluaciones);
+  private readonly reportesPdf = inject(ServicioReportesPdf);
   private readonly loader = inject(ServicioLoader);
   private readonly modal = inject(ServicioModal);
   private readonly router = inject(Router);
@@ -101,6 +106,7 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
   autoevaluacionAlertaId: string | null = null;
   autoevaluacionPlanId: string | null = null;
   mensajeErrorSelector = '';
+  descargandoReporteEjecutivo = false;
 
   private timers: ReturnType<typeof setTimeout>[] = [];
   private suscripcionCancelar: Subscription | null = null;
@@ -257,6 +263,31 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
 
   mostrarNuevaAutoevaluacion(): void {
     void this.router.navigate(['/diagnostico']);
+  }
+
+  descargarReporteEjecutivo(): void {
+    if (!this.empresaSeleccionadaId || this.descargandoReporteEjecutivo) {
+      return;
+    }
+    this.descargandoReporteEjecutivo = true;
+    this.mensajeErrorSelector = '';
+    this.suscripciones.add(
+      this.reportesPdf
+        .descargarReporteEjecutivo(this.empresaSeleccionadaId)
+        .pipe(
+          finalize(() => {
+            this.descargandoReporteEjecutivo = false;
+            this.cdr.markForCheck();
+          })
+        )
+        .subscribe({
+          next: ({ blob, nombre }) => dispararDescargaBlob(blob, nombre),
+          error: (error: unknown) => {
+            this.mensajeErrorSelector = mensajeErrorDescarga(error);
+            this.cdr.markForCheck();
+          },
+        })
+    );
   }
 
   seleccionarEmpresa(empresaId: string): void {

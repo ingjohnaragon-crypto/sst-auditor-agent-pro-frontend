@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { convertToParamMap } from '@angular/router';
@@ -6,6 +7,8 @@ import { of, throwError } from 'rxjs';
 
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import type { UsuarioAutenticado } from '../../../../nucleo/auth/modelos/usuario-autenticado';
+import * as formatoArchivo from '../../../archivos/utilidades/formato-archivo';
+import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import type { Autoevaluacion, EstandarMinimo } from '../../modelos';
 import { ServicioAutoevaluaciones } from '../../servicios/servicio-autoevaluaciones';
 import { ServicioCumplimientoPhva } from '../../servicios/servicio-cumplimiento-phva';
@@ -45,6 +48,7 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
   const calificar = jest.fn();
   const finalizar = jest.fn();
   const obtenerPorId = jest.fn();
+  const descargarEvaluacionInicial = jest.fn();
 
   async function crearComponente(
     autoevaluacion: Autoevaluacion | null,
@@ -56,6 +60,9 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
       of({ estandar_id: 'est-1', resultado: 'NO_CUMPLE', puntaje: '0.00', observaciones: 'x' })
     );
     finalizar.mockReset().mockReturnValue(of(finalizada));
+    descargarEvaluacionInicial.mockReset().mockReturnValue(
+      of({ blob: new Blob(['%PDF']), nombre: 'evaluacion-inicial.pdf' })
+    );
     await TestBed.configureTestingModule({
       imports: [PaginaDetalleDiagnosticoComponent],
       providers: [
@@ -85,6 +92,7 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
           finalizada: true,
           fases: [],
         }) } },
+        { provide: ServicioReportesPdf, useValue: { descargarEvaluacionInicial } },
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(PaginaDetalleDiagnosticoComponent);
@@ -153,5 +161,31 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
       observaciones: null,
     });
     fixture.componentInstance.cambiarObservaciones({ estandarId: 'nope', observaciones: 'x' });
+  });
+
+  it('should descargar evaluación inicial con el nombre del API', async () => {
+    const fixture = await crearComponente(finalizada);
+    const spy = jest
+      .spyOn(formatoArchivo, 'dispararDescargaBlob')
+      .mockImplementation(() => undefined);
+    fixture.componentInstance.descargarEvaluacionInicial();
+    expect(descargarEvaluacionInicial).toHaveBeenCalledWith('ae-1');
+    expect(spy).toHaveBeenCalledWith(expect.any(Blob), 'evaluacion-inicial.pdf');
+    spy.mockRestore();
+  });
+
+  it('should mostrar alerta when la descarga de evaluación falla con 403', async () => {
+    const fixture = await crearComponente(finalizada);
+    descargarEvaluacionInicial.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 403,
+            error: new Blob(['x']),
+          })
+      )
+    );
+    fixture.componentInstance.descargarEvaluacionInicial();
+    expect(fixture.componentInstance.mensajeError).toContain('permiso');
   });
 });
