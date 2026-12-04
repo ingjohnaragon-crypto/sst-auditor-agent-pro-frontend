@@ -186,6 +186,14 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
       )
     );
     fixture.componentInstance.descargarEvaluacionInicial();
-    expect(fixture.componentInstance.mensajeError).toContain('permiso');
+    expect(fixture.componentInstance.mensajeErrorDescarga).toContain('permiso');
+    expect(fixture.componentInstance.mensajeError).toBe('');
+  });
+
+  it('should no descargar evaluación inicial si aún no está finalizada', async () => {
+    const fixture = await crearComponente(borrador);
+    fixture.componentInstance.descargarEvaluacionInicial();
+    expect(descargarEvaluacionInicial).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.puedeDescargarEvaluacion).toBe(false);
   });
 });

@@ -106,6 +106,7 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
   autoevaluacionAlertaId: string | null = null;
   autoevaluacionPlanId: string | null = null;
   mensajeErrorSelector = '';
+  mensajeErrorReporte = '';
   descargandoReporteEjecutivo = false;
 
   private timers: ReturnType<typeof setTimeout>[] = [];
@@ -270,7 +271,7 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
       return;
     }
     this.descargandoReporteEjecutivo = true;
-    this.mensajeErrorSelector = '';
+    this.mensajeErrorReporte = '';
     this.suscripciones.add(
       this.reportesPdf
         .descargarReporteEjecutivo(this.empresaSeleccionadaId)
@@ -283,11 +284,16 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
         .subscribe({
           next: ({ blob, nombre }) => dispararDescargaBlob(blob, nombre),
           error: (error: unknown) => {
-            this.mensajeErrorSelector = mensajeErrorDescarga(error);
+            this.mensajeErrorReporte = mensajeErrorDescarga(error);
             this.cdr.markForCheck();
           },
         })
     );
+  }
+
+  cerrarAlertaReporte(): void {
+    this.mensajeErrorReporte = '';
+    this.cdr.markForCheck();
   }
 
   seleccionarEmpresa(empresaId: string): void {

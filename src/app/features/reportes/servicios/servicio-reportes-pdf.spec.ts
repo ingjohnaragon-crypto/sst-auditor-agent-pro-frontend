@@ -81,4 +81,20 @@ describe('ServicioReportesPdf', () => {
       type: 'application/json',
     }), { status: 409, statusText: 'Conflict' });
   });
+
+  it('should fallar si la respuesta no trae cuerpo PDF', (done) => {
+    servicio.descargarReporteEjecutivo('e-1').subscribe({
+      next: () => fail('debía fallar'),
+      error: (error: unknown) => {
+        expect(error).toBeInstanceOf(HttpErrorResponse);
+        const httpError = error as HttpErrorResponse;
+        expect(httpError.status).toBe(502);
+        expect(httpError.error).toEqual({ mensaje: 'El servidor no devolvió el archivo PDF.' });
+        done();
+      },
+    });
+
+    const req = http.expectOne(`${base}/empresas/e-1/reporte-ejecutivo`);
+    req.flush(null);
+  });
 });

@@ -58,6 +58,7 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   cargando = true;
   soloLecturaQuery = false;
   descargandoEvaluacion = false;
+  mensajeErrorDescarga = '';
   private mensajeCarga = '';
 
   get autoevaluacion(): Autoevaluacion | null {
@@ -94,6 +95,10 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
 
   get firmaCalificaciones(): string {
     return construirFirmaCalificaciones(this.calificaciones);
+  }
+
+  get puedeDescargarEvaluacion(): boolean {
+    return !!this.autoevaluacion?.puntaje_total;
   }
 
   ngOnInit(): void {
@@ -148,11 +153,11 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
 
   descargarEvaluacionInicial(): void {
     const id = this.autoevaluacion?.id;
-    if (!id || this.descargandoEvaluacion) {
+    if (!id || !this.puedeDescargarEvaluacion || this.descargandoEvaluacion) {
       return;
     }
     this.descargandoEvaluacion = true;
-    this.mensajeError = '';
+    this.mensajeErrorDescarga = '';
     this.suscripciones.add(
       this.reportesPdf
         .descargarEvaluacionInicial(id)
@@ -165,10 +170,15 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
         .subscribe({
           next: ({ blob, nombre }) => dispararDescargaBlob(blob, nombre),
           error: (error: unknown) => {
-            this.mensajeError = mensajeErrorDescarga(error);
+            this.mensajeErrorDescarga = mensajeErrorDescarga(error);
             this.cdr.markForCheck();
           },
         })
     );
+  }
+
+  cerrarAlertaDescarga(): void {
+    this.mensajeErrorDescarga = '';
+    this.cdr.markForCheck();
   }
 }

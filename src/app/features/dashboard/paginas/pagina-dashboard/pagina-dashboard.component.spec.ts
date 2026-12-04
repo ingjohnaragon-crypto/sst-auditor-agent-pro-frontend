@@ -696,6 +696,7 @@ describe('PaginaDashboardComponent', () => {
     );
     fixture!.componentInstance.empresaSeleccionadaId = 'e-1';
     fixture!.componentInstance.descargarReporteEjecutivo();
-    expect(fixture!.componentInstance.mensajeErrorSelector).toContain('permiso');
+    expect(fixture!.componentInstance.mensajeErrorReporte).toContain('permiso');
+    expect(fixture!.componentInstance.mensajeErrorSelector).toBe('');
   });
 });

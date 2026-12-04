@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 import { environment } from '../../../../environments/environment';
 import { codificarIdRuta } from '../../archivos/utilidades/codificar-id-ruta';
@@ -46,13 +46,26 @@ export class ServicioReportesPdf {
       })
       .pipe(
         catchError((error: unknown) => this.reemitirErrorBlobComoJson(error)),
-        map((respuesta: HttpResponse<Blob>) => ({
-          blob: respuesta.body ?? new Blob(),
-          nombre: nombreDesdeContentDisposition(
-            respuesta.headers.get('Content-Disposition'),
-            fallback
-          ),
-        }))
+        switchMap((respuesta: HttpResponse<Blob>) => {
+          if (!respuesta.body) {
+            return throwError(
+              () =>
+                new HttpErrorResponse({
+                  error: { mensaje: 'El servidor no devolvió el archivo PDF.' },
+                  status: 502,
+                  statusText: 'Bad Gateway',
+                  url: respuesta.url ?? url,
+                })
+            );
+          }
+          return of({
+            blob: respuesta.body,
+            nombre: nombreDesdeContentDisposition(
+              respuesta.headers.get('Content-Disposition'),
+              fallback
+            ),
+          });
+        })
       );
   }
 

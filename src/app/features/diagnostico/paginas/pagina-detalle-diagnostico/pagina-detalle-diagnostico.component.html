@@ -11,8 +11,16 @@
     titulo="No fue posible cargar el diagnóstico"
     [mensaje]="mensajeError"
   />
+  <app-alerta
+    *ngIf="mensajeErrorDescarga"
+    tipo="error"
+    titulo="No fue posible descargar el reporte"
+    [mensaje]="mensajeErrorDescarga"
+    [cerrable]="true"
+    (alCerrar)="cerrarAlertaDescarga()"
+  />
   <article *ngIf="autoevaluacion" class="rounded-[2.5rem] border border-slate-100 bg-white p-6 shadow-sm md:p-10">
-    <div class="mb-6 flex flex-wrap items-center justify-end gap-3">
+    <div *ngIf="puedeDescargarEvaluacion" class="mb-6 flex flex-wrap items-center justify-end gap-3">
       <app-boton
         variante="secundario"
         [cargando]="descargandoEvaluacion"
