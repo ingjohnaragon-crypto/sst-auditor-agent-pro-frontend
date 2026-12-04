@@ -9,11 +9,15 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
-import { AlertaComponent } from '@app/shared';
+import { AlertaComponent, BotonComponent } from '@app/shared';
 
 import { ROLES_ESCRITURA_DIAGNOSTICO } from '../../../../nucleo/auth/constantes-roles';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { dispararDescargaBlob } from '../../../archivos/utilidades/formato-archivo';
+import { mensajeErrorHttp as mensajeErrorDescarga } from '../../../archivos/utilidades/mensaje-error-http';
+import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import { PanelMatrizDiagnosticoComponent } from '../../componentes/panel-matriz-diagnostico/panel-matriz-diagnostico.component';
 import { PanelCumplimientoPhvaComponent } from '../../componentes/panel-cumplimiento-phva/panel-cumplimiento-phva.component';
 import type { Autoevaluacion, CalificacionEstandar, EstandarMinimo, ResultadoCalificacion } from '../../modelos';
@@ -26,7 +30,14 @@ import { mensajeErrorHttp } from '../../utilidades/mensaje-error-http';
 @Component({
   selector: 'app-pagina-detalle-diagnostico',
   standalone: true,
-  imports: [NgIf, RouterLink, AlertaComponent, PanelMatrizDiagnosticoComponent, PanelCumplimientoPhvaComponent],
+  imports: [
+    NgIf,
+    RouterLink,
+    AlertaComponent,
+    BotonComponent,
+    PanelMatrizDiagnosticoComponent,
+    PanelCumplimientoPhvaComponent,
+  ],
   providers: [ServicioEscrituraAutoevaluacion],
   templateUrl: './pagina-detalle-diagnostico.component.html',
   styleUrls: ['./pagina-detalle-diagnostico.component.css'],
@@ -38,6 +49,7 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   private readonly estandaresApi = inject(ServicioEstandaresMinimos);
   private readonly escritura = inject(ServicioEscrituraAutoevaluacion);
   private readonly autenticacion = inject(ServicioAutenticacion);
+  private readonly reportesPdf = inject(ServicioReportesPdf);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly suscripciones = new Subscription();
   private readonly rolesEscritura = [...ROLES_ESCRITURA_DIAGNOSTICO];
@@ -45,6 +57,8 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   estandares: EstandarMinimo[] = [];
   cargando = true;
   soloLecturaQuery = false;
+  descargandoEvaluacion = false;
+  mensajeErrorDescarga = '';
   private mensajeCarga = '';
 
   get autoevaluacion(): Autoevaluacion | null {
@@ -81,6 +95,10 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
 
   get firmaCalificaciones(): string {
     return construirFirmaCalificaciones(this.calificaciones);
+  }
+
+  get puedeDescargarEvaluacion(): boolean {
+    return !!this.autoevaluacion?.puntaje_total;
   }
 
   ngOnInit(): void {
@@ -131,5 +149,36 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
 
   finalizar(): void {
     this.escritura.finalizar();
+  }
+
+  descargarEvaluacionInicial(): void {
+    const id = this.autoevaluacion?.id;
+    if (!id || !this.puedeDescargarEvaluacion || this.descargandoEvaluacion) {
+      return;
+    }
+    this.descargandoEvaluacion = true;
+    this.mensajeErrorDescarga = '';
+    this.suscripciones.add(
+      this.reportesPdf
+        .descargarEvaluacionInicial(id)
+        .pipe(
+          finalize(() => {
+            this.descargandoEvaluacion = false;
+            this.cdr.markForCheck();
+          })
+        )
+        .subscribe({
+          next: ({ blob, nombre }) => dispararDescargaBlob(blob, nombre),
+          error: (error: unknown) => {
+            this.mensajeErrorDescarga = mensajeErrorDescarga(error);
+            this.cdr.markForCheck();
+          },
+        })
+    );
+  }
+
+  cerrarAlertaDescarga(): void {
+    this.mensajeErrorDescarga = '';
+    this.cdr.markForCheck();
   }
 }

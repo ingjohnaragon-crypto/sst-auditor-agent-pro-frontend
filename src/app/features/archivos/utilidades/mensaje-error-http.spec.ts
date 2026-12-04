@@ -55,4 +55,14 @@ describe('mensajeErrorHttp', () => {
     });
     expect(mensajeErrorHttp(error)).toBe('No fue posible completar la descarga.');
   });
+
+  it('should mapear 403 en error blob de descarga', () => {
+    const error = new HttpErrorResponse({
+      status: 403,
+      error: new Blob(['x'], { type: 'application/json' }),
+    });
+    expect(mensajeErrorHttp(error)).toBe(
+      'No tienes permiso para esta descarga o tu sesión expiró.'
+    );
+  });
 });

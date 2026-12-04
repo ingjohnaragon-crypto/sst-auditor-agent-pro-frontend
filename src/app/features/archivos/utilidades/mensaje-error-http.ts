@@ -49,6 +49,9 @@ export function mensajeErrorHttp(error: unknown): string {
     if (error.status === 503) {
       return 'El almacenamiento de archivos no está disponible.';
     }
+    if (error.status === 401 || error.status === 403) {
+      return 'No tienes permiso para esta descarga o tu sesión expiró.';
+    }
     return 'No fue posible completar la descarga.';
   }
 
@@ -59,6 +62,9 @@ export function mensajeErrorHttp(error: unknown): string {
 
   if (error.status === 503) {
     return 'El almacenamiento de archivos no está disponible.';
+  }
+  if (error.status === 401 || error.status === 403) {
+    return 'No tienes permiso para esta descarga o tu sesión expiró.';
   }
   if (error.status === 0) {
     return 'No fue posible conectar con el backend.';

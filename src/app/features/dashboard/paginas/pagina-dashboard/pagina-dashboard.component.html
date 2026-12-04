@@ -17,6 +17,14 @@
         Actualizar resumen
       </app-boton>
       <app-boton
+        variante="secundario"
+        [deshabilitado]="!empresaSeleccionadaId || descargandoReporteEjecutivo"
+        [cargando]="descargandoReporteEjecutivo"
+        (alHacerClic)="descargarReporteEjecutivo()"
+      >
+        Descargar reporte ejecutivo
+      </app-boton>
+      <app-boton
         *appSiTieneRol="['ADMINISTRADOR', 'AUDITOR_SST']"
         variante="primario"
         (alHacerClic)="mostrarNuevaAutoevaluacion()"
@@ -27,6 +35,15 @@
     <p *ngIf="mensajeAutoevaluacion" class="mt-3 text-sm text-slate-600" role="status">
       {{ mensajeAutoevaluacion }}
     </p>
+    <div *ngIf="mensajeErrorReporte" class="mt-4">
+      <app-alerta
+        tipo="error"
+        titulo="No fue posible descargar el reporte"
+        [mensaje]="mensajeErrorReporte"
+        [cerrable]="true"
+        (alCerrar)="cerrarAlertaReporte()"
+      />
+    </div>
   </header>
 
   <app-alerta

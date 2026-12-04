@@ -14,10 +14,12 @@ import type {
   RolUsuario,
   UsuarioAutenticado,
 } from '../../../../nucleo/auth/modelos/usuario-autenticado';
+import * as formatoArchivo from '../../../archivos/utilidades/formato-archivo';
 import type { Autoevaluacion, Empresa, RespuestaCumplimientoPhva } from '../../../diagnostico/modelos';
 import { ServicioAutoevaluaciones } from '../../../diagnostico/servicios/servicio-autoevaluaciones';
 import { ServicioCumplimientoPhva } from '../../../diagnostico/servicios/servicio-cumplimiento-phva';
 import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
+import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import type { ResumenEjecutivo } from '../../modelos/resumen-ejecutivo.model';
 import { ServicioResumenEjecutivo } from '../../servicios/servicio-resumen-ejecutivo';
 import { PaginaDashboardComponent } from './pagina-dashboard.component';
@@ -31,6 +33,7 @@ describe('PaginaDashboardComponent', () => {
   const listarPorEmpresa = jest.fn();
   const obtenerCumplimiento = jest.fn();
   const obtenerResumen = jest.fn();
+  const descargarReporteEjecutivo = jest.fn();
 
   function resumen(parcial: Partial<ResumenEjecutivo> = {}): ResumenEjecutivo {
     return {
@@ -104,6 +107,7 @@ describe('PaginaDashboardComponent', () => {
         { provide: ServicioAutoevaluaciones, useValue: { listarPorEmpresa } },
         { provide: ServicioCumplimientoPhva, useValue: { obtenerCumplimiento } },
         { provide: ServicioResumenEjecutivo, useValue: { obtener: obtenerResumen } },
+        { provide: ServicioReportesPdf, useValue: { descargarReporteEjecutivo } },
       ],
     }).compileComponents();
 
@@ -119,6 +123,9 @@ describe('PaginaDashboardComponent', () => {
     listarPorEmpresa.mockReset().mockReturnValue(of([]));
     obtenerCumplimiento.mockReset().mockReturnValue(of(null));
     obtenerResumen.mockReset().mockReturnValue(of(resumen()));
+    descargarReporteEjecutivo
+      .mockReset()
+      .mockReturnValue(of({ blob: new Blob(['%PDF']), nombre: 'reporte-ejecutivo.pdf' }));
     await crearComponente();
   });
 
@@ -658,5 +665,38 @@ describe('PaginaDashboardComponent', () => {
     expect(fixture!.componentInstance.empresas).toEqual([
       { id: 'nueva', razon_social: 'Nueva', nit: '2' },
     ]);
+  });
+
+  it('should descargar reporte ejecutivo con la empresa seleccionada', () => {
+    const spy = jest
+      .spyOn(formatoArchivo, 'dispararDescargaBlob')
+      .mockImplementation(() => undefined);
+    fixture!.componentInstance.empresaSeleccionadaId = 'e-1';
+    fixture!.componentInstance.descargarReporteEjecutivo();
+    expect(descargarReporteEjecutivo).toHaveBeenCalledWith('e-1');
+    expect(spy).toHaveBeenCalledWith(expect.any(Blob), 'reporte-ejecutivo.pdf');
+    spy.mockRestore();
+  });
+
+  it('should no descargar reporte ejecutivo sin empresa', () => {
+    fixture!.componentInstance.empresaSeleccionadaId = '';
+    fixture!.componentInstance.descargarReporteEjecutivo();
+    expect(descargarReporteEjecutivo).not.toHaveBeenCalled();
+  });
+
+  it('should mostrar alerta when falla la descarga del reporte ejecutivo', () => {
+    descargarReporteEjecutivo.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 401,
+            error: new Blob(['x']),
+          })
+      )
+    );
+    fixture!.componentInstance.empresaSeleccionadaId = 'e-1';
+    fixture!.componentInstance.descargarReporteEjecutivo();
+    expect(fixture!.componentInstance.mensajeErrorReporte).toContain('permiso');
+    expect(fixture!.componentInstance.mensajeErrorSelector).toBe('');
   });
 });

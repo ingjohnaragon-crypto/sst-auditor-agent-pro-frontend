@@ -10,6 +10,7 @@ import type {
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import * as formatoArchivo from '../../../archivos/utilidades/formato-archivo';
 import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
+import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import type { DocumentoEmpresa, TipoDocumentoSst } from '../../modelos';
 import { ServicioDocumentosEmpresa } from '../../servicios/servicio-documentos-empresa';
 import { PaginaDocumentosComponent } from './pagina-documentos.component';
@@ -28,6 +29,9 @@ describe('PaginaDocumentosComponent', () => {
     cargar: jest.fn(),
     descargar: jest.fn(),
     marcarRevisado: jest.fn(),
+  };
+  const reportesPdf = {
+    descargarActaCopasst: jest.fn(),
   };
 
   const tipo: TipoDocumentoSst = {
@@ -83,12 +87,16 @@ describe('PaginaDocumentosComponent', () => {
     documentosApi.cargar.mockReset();
     documentosApi.descargar.mockReset();
     documentosApi.marcarRevisado.mockReset();
+    reportesPdf.descargarActaCopasst.mockReset().mockReturnValue(
+      of({ blob: new Blob(['%PDF']), nombre: 'acta-copasst.pdf' })
+    );
 
     await TestBed.configureTestingModule({
       imports: [PaginaDocumentosComponent],
       providers: [
         { provide: ServicioEmpresas, useValue: empresasApi },
         { provide: ServicioDocumentosEmpresa, useValue: documentosApi },
+        { provide: ServicioReportesPdf, useValue: reportesPdf },
         {
           provide: ServicioAutenticacion,
           useValue: { usuarioActual: usuario.asReadonly() },
@@ -312,5 +320,35 @@ describe('PaginaDocumentosComponent', () => {
     componente.descargar('t1');
     expect(spy).toHaveBeenCalledWith(blob, 'POLITICA_SST.bin');
     spy.mockRestore();
+  });
+
+  it('should descargar acta COPASST con nombre del header', () => {
+    const spy = jest
+      .spyOn(formatoArchivo, 'dispararDescargaBlob')
+      .mockImplementation(() => undefined);
+    componente.descargarActaCopasst();
+    expect(reportesPdf.descargarActaCopasst).toHaveBeenCalledWith('e1');
+    expect(spy).toHaveBeenCalledWith(expect.any(Blob), 'acta-copasst.pdf');
+    spy.mockRestore();
+  });
+
+  it('should no descargar acta sin empresa seleccionada', () => {
+    componente.empresaSeleccionadaId = '';
+    componente.descargarActaCopasst();
+    expect(reportesPdf.descargarActaCopasst).not.toHaveBeenCalled();
+  });
+
+  it('should mostrar error when falla la descarga de acta', () => {
+    reportesPdf.descargarActaCopasst.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 403,
+            error: new Blob(['x']),
+          })
+      )
+    );
+    componente.descargarActaCopasst();
+    expect(componente.mensajeError).toContain('permiso');
   });
 });
