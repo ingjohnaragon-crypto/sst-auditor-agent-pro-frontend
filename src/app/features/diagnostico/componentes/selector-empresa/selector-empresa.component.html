@@ -2,9 +2,10 @@
 <select
   id="selector-empresa-diagnostico"
   class="sst-campo min-h-11 w-full max-w-xl rounded-2xl px-3 py-2 text-sm"
-  [value]="empresaId"
+  [ngModel]="empresaId"
+  [ngModelOptions]="{ standalone: true }"
   [disabled]="deshabilitado"
-  (change)="alSeleccionar.emit($any($event.target).value)"
+  (ngModelChange)="alSeleccionar.emit($event)"
 >
   <option value="">Selecciona una empresa</option>
   <option *ngFor="let empresa of empresas; trackBy: trackEmpresa" [value]="empresa.id">

@@ -1,0 +1,36 @@
+<section class="rounded-panel border border-slate-200 bg-white p-5 shadow-sm" aria-label="Histórico de indicadores">
+  <h2 class="text-lg font-black text-slate-900">Histórico</h2>
+  <p *ngIf="cargando" class="mt-3 text-sm text-slate-500">Cargando períodos…</p>
+  <p *ngIf="!cargando && periodos.length === 0" class="mt-3 text-sm text-slate-500">
+    Esta empresa aún no tiene períodos guardados.
+  </p>
+
+  <div *ngIf="!cargando && periodos.length > 0" class="mt-4 overflow-x-auto">
+    <table class="min-w-full text-left text-sm">
+      <thead class="text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-3 py-2">Período</th>
+          <th class="px-3 py-2">Frecuencia</th>
+          <th class="px-3 py-2">Severidad</th>
+          <th class="px-3 py-2">Meta frecuencia</th>
+          <th class="px-3 py-2">Meta severidad</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let periodo of periodos; trackBy: trackPeriodo" class="border-t border-slate-100">
+          <td class="px-3 py-2 font-semibold text-slate-800">{{ periodo.anio }}-{{ periodo.mes }}</td>
+          <td class="px-3 py-2">{{ textoIndicador(periodo.tasa_frecuencia) }}</td>
+          <td class="px-3 py-2">{{ textoIndicador(periodo.tasa_severidad) }}</td>
+          <td class="px-3 py-2">
+            {{ etiquetaSentido(periodo.frecuencia.sentido) }} ·
+            {{ periodo.frecuencia.cumplida ? 'Cumplida' : 'No cumplida' }}
+          </td>
+          <td class="px-3 py-2">
+            {{ etiquetaSentido(periodo.severidad.sentido) }} ·
+            {{ periodo.severidad.cumplida ? 'Cumplida' : 'No cumplida' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
