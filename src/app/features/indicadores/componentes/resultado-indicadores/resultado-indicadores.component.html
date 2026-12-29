@@ -1,0 +1,50 @@
+<section
+  *ngIf="resultado as datos"
+  class="rounded-panel border border-slate-200 bg-white p-5 shadow-sm"
+  aria-label="Resultado de indicadores"
+>
+  <h2 class="text-lg font-black text-slate-900">Resultado contra la meta</h2>
+  <p class="mt-1 text-sm text-slate-600">
+    Las tasas, la proyección y el cumplimiento llegan del API. Esta pantalla no las recalcula.
+  </p>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-2">
+    <article class="rounded-2xl border border-slate-200 p-4">
+      <p class="sst-etiqueta">Frecuencia</p>
+      <p class="mt-2 text-3xl font-black text-slate-900" data-testid="tasa-frecuencia">
+        {{ textoIndicador(datos.tasa_frecuencia) }}
+      </p>
+      <p class="mt-1 text-sm text-slate-600">
+        Proyectada: {{ textoIndicador(datos.frecuencia_proyectada) }}
+      </p>
+      <div class="mt-3 rounded-xl border p-3" [class]="claseCumplida(datos.frecuencia)">
+        <p class="text-sm font-bold">{{ etiquetaSentido(datos.frecuencia.sentido) }}</p>
+        <p class="mt-1 text-sm">{{ textoReglaSentido(datos.frecuencia.sentido) }}</p>
+        <p class="mt-2 text-sm font-semibold">{{ textoCumplida(datos.frecuencia) }}</p>
+        <p class="mt-1 text-xs">
+          Meta {{ textoIndicador(datos.frecuencia.meta) }} · desviación
+          {{ textoIndicador(datos.frecuencia.desviacion_absoluta) }}
+        </p>
+      </div>
+    </article>
+
+    <article class="rounded-2xl border border-slate-200 p-4">
+      <p class="sst-etiqueta">Severidad</p>
+      <p class="mt-2 text-3xl font-black text-slate-900" data-testid="tasa-severidad">
+        {{ textoIndicador(datos.tasa_severidad) }}
+      </p>
+      <p class="mt-1 text-sm text-slate-600">
+        Proyectada: {{ textoIndicador(datos.severidad_proyectada) }}
+      </p>
+      <div class="mt-3 rounded-xl border p-3" [class]="claseCumplida(datos.severidad)">
+        <p class="text-sm font-bold">{{ etiquetaSentido(datos.severidad.sentido) }}</p>
+        <p class="mt-1 text-sm">{{ textoReglaSentido(datos.severidad.sentido) }}</p>
+        <p class="mt-2 text-sm font-semibold">{{ textoCumplida(datos.severidad) }}</p>
+        <p class="mt-1 text-xs">
+          Meta {{ textoIndicador(datos.severidad.meta) }} · desviación
+          {{ textoIndicador(datos.severidad.desviacion_absoluta) }}
+        </p>
+      </div>
+    </article>
+  </div>
+</section>

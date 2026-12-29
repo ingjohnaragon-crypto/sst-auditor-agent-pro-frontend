@@ -22,4 +22,13 @@ describe('SelectorEmpresaComponent', () => {
     select.dispatchEvent(new Event('change'));
     expect(emitir).toHaveBeenCalledWith('e-1');
   });
+
+  it('should mostrar la empresa when empresaId ya viene seleccionado', async () => {
+    fixture.componentRef.setInput('empresaId', 'e-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const select = (fixture.nativeElement as HTMLElement).querySelector('select') as HTMLSelectElement;
+    expect(select.value).toBe('e-1');
+  });
 });

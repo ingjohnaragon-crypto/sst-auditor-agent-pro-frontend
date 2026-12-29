@@ -1,0 +1,135 @@
+<main class="mx-auto max-w-7xl space-y-6">
+  <header>
+    <p class="sst-etiqueta">Accidentalidad</p>
+    <h1 class="mt-2 text-3xl font-black tracking-tight text-slate-900">Indicadores y metas</h1>
+    <p class="mt-2 max-w-3xl text-sm text-slate-600">
+      Captura el período y revisa frecuencia, severidad y cumplimiento. Las tasas las calcula el
+      servidor; esta pantalla solo muestra el resultado.
+    </p>
+  </header>
+
+  <app-alerta
+    *ngIf="!puedeEscribir"
+    tipo="informativa"
+    mensaje="Tu rol es de consulta. Puedes ver el histórico, pero no calcular ni guardar."
+  />
+  <app-alerta
+    *ngIf="mensajeError"
+    tipo="error"
+    titulo="No fue posible completar la operación"
+    [mensaje]="mensajeError"
+    [cerrable]="true"
+    (alCerrar)="mensajeError = ''"
+  />
+  <app-alerta
+    *ngIf="mensajeExito"
+    tipo="exito"
+    [mensaje]="mensajeExito"
+    [cerrable]="true"
+    (alCerrar)="mensajeExito = ''"
+  />
+
+  <section class="rounded-panel border border-slate-200 bg-white p-5 shadow-sm">
+    <app-selector-empresa
+      [empresas]="empresas"
+      [empresaId]="empresaSeleccionadaId"
+      [deshabilitado]="cargandoEmpresas"
+      (alSeleccionar)="seleccionarEmpresa($event)"
+    />
+  </section>
+
+  <section
+    *ngIf="!empresaSeleccionadaId"
+    class="rounded-panel border border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center"
+  >
+    <p class="text-sm font-semibold text-slate-600">
+      Selecciona una empresa para capturar indicadores y ver el histórico.
+    </p>
+  </section>
+
+  <form
+    class="rounded-panel border border-slate-200 bg-white p-5 shadow-sm"
+    [formGroup]="formulario"
+    (ngSubmit)="calcular()"
+  >
+    <h2 class="text-lg font-black text-slate-900">Datos del período</h2>
+    <p *ngIf="!empresaSeleccionadaId" class="mt-2 text-sm text-slate-500">
+      Los campos se activan cuando eliges una empresa.
+    </p>
+    <div class="mt-4 grid gap-4 md:grid-cols-3">
+      <label class="text-sm font-semibold text-slate-700">
+        Año
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="anio" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Mes
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="mes" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Accidentes
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="numero_accidentes" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Días de incapacidad
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="dias_incapacidad" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Días cargados
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="dias_cargados" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Horas trabajadas
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="horas_trabajadas" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Períodos transcurridos
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="periodos_transcurridos" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Períodos totales
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="periodos_totales" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Meta de frecuencia
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="meta_frecuencia" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Sentido de frecuencia
+        <select class="sst-campo mt-1 w-full" formControlName="sentido_frecuencia">
+          <option value="MINIMIZAR">Minimizar</option>
+          <option value="MAXIMIZAR">Maximizar</option>
+        </select>
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Meta de severidad
+        <input class="sst-campo mt-1 w-full" type="number" formControlName="meta_severidad" />
+      </label>
+      <label class="text-sm font-semibold text-slate-700">
+        Sentido de severidad
+        <select class="sst-campo mt-1 w-full" formControlName="sentido_severidad">
+          <option value="MINIMIZAR">Minimizar</option>
+          <option value="MAXIMIZAR">Maximizar</option>
+        </select>
+      </label>
+    </div>
+
+    <div *ngIf="puedeEscribir" class="mt-5 flex flex-wrap gap-3">
+      <app-boton tipo="submit" [cargando]="calculando" [deshabilitado]="!puedeCapturar">
+        Calcular
+      </app-boton>
+      <app-boton
+        variante="secundario"
+        [cargando]="guardando"
+        [deshabilitado]="!puedeCapturar"
+        (alHacerClic)="guardar()"
+      >
+        Guardar período
+      </app-boton>
+    </div>
+  </form>
+
+  <ng-container *ngIf="empresaSeleccionadaId">
+    <app-resultado-indicadores [resultado]="resultado" />
+    <app-historico-indicadores [periodos]="historico" [cargando]="cargandoHistorico" />
+  </ng-container>
+</main>

@@ -36,6 +36,17 @@ describe('rutasApp', () => {
     expect(historicoIndex).toBeLessThan(detalleIndex);
   });
 
+  it('should definir la ruta de indicadores antes del wildcard', () => {
+    const shell = rutasApp.find((r) => r.path === '');
+    const indicadores = shell?.children?.find((r) => r.path === 'indicadores');
+    const wildcardIndex = shell?.children?.findIndex((r) => r.path === '**') ?? -1;
+    const indicadoresIndex = shell?.children?.findIndex((r) => r.path === 'indicadores') ?? -1;
+
+    expect(indicadores?.loadComponent).toBeDefined();
+    expect(indicadoresIndex).toBeGreaterThanOrEqual(0);
+    expect(indicadoresIndex).toBeLessThan(wildcardIndex);
+  });
+
   it('should restringir ejemplo-sensible a roles de auditoria sensible', () => {
     const shell = rutasApp.find((r) => r.path === '');
     const sensible = shell?.children?.find((r) => r.path === 'ejemplo-sensible');

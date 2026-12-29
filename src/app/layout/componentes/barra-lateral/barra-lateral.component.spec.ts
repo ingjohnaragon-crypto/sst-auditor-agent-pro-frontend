@@ -17,6 +17,7 @@ describe("BarraLateralComponent", () => {
           { path: "diagnostico", children: [] },
           { path: "archivos", children: [] },
           { path: "documentos", children: [] },
+          { path: "indicadores", children: [] },
         ]),
       ],
     }).compileComponents();
@@ -91,5 +92,14 @@ describe("BarraLateralComponent", () => {
 
     expect(documentos?.getAttribute("href")).toBe("/documentos");
     expect(documentos?.textContent).toContain("Documentos");
+  });
+
+  it("should mostrar el acceso a indicadores", () => {
+    const indicadores = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[aria-label="Indicadores"]'
+    );
+
+    expect(indicadores?.getAttribute("href")).toBe("/indicadores");
+    expect(indicadores?.textContent).toContain("Indicadores");
   });
 });

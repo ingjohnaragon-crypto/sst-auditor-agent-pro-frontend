@@ -79,6 +79,13 @@ export const rutasApp: Routes = [
           ),
       },
       {
+        path: "indicadores",
+        loadComponent: () =>
+          import("./features/indicadores/paginas/pagina-indicadores/pagina-indicadores.component").then(
+            (modulo) => modulo.PaginaIndicadoresComponent
+          ),
+      },
+      {
         path: "ejemplo-sensible",
         component: PaginaEjemploSensibleComponent,
         canActivate: [guardRoles],
