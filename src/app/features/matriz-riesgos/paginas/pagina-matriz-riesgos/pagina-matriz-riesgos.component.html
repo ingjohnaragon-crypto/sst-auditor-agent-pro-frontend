@@ -243,13 +243,18 @@
                   <h4 class="font-black text-slate-900">Controles</h4>
                   <p class="text-xs text-slate-500">Jerarquía de medidas de intervención</p>
                 </div>
-                <app-boton
-                  *ngIf="puedeEscribir && nodo.evaluacion"
-                  tamano="sm"
-                  (alHacerClic)="abrirCrearControl(nodo)"
-                >
-                  + Control
-                </app-boton>
+                <div *ngIf="puedeEscribir && nodo.evaluacion" class="flex flex-wrap gap-2">
+                  <app-boton
+                    tamano="sm"
+                    variante="secundario"
+                    (alHacerClic)="abrirSugerirControles(nodo)"
+                  >
+                    Sugerir controles
+                  </app-boton>
+                  <app-boton tamano="sm" (alHacerClic)="abrirCrearControl(nodo)">
+                    + Control
+                  </app-boton>
+                </div>
               </div>
 
               <app-alerta

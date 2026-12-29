@@ -9,6 +9,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { AlertaComponent, BotonComponent } from '@app/shared';
 
 import type {
@@ -16,6 +17,7 @@ import type {
   NivelConsecuencia,
   NivelDeficiencia,
   NivelExposicion,
+  RespuestaErrorApi,
   ResultadoCalculoGtc45,
   SolicitudControl,
   SolicitudEvaluacion,
@@ -23,6 +25,7 @@ import type {
   SolicitudProcesoActividad,
   TipoControl,
 } from '../../modelos';
+import { ServicioAsistenciaRiesgo } from '../../servicios/servicio-asistencia-riesgo';
 import { ServicioCalculoRiesgoGtc45 } from '../../servicios/servicio-calculo-riesgo-gtc45';
 import { SemaforoRiesgoComponent } from '../semaforo-riesgo/semaforo-riesgo.component';
 
@@ -35,6 +38,8 @@ export interface DatosFormularioMatriz {
   titulo: string;
   valores?: Record<string, unknown>;
   cantidadControles?: number;
+  peligroId?: string;
+  puedeSugerir?: boolean;
 }
 
 export type ResultadoFormularioMatriz =
@@ -64,6 +69,7 @@ export class DialogoFormularioMatrizComponent {
     DialogRef<ResultadoFormularioMatriz | undefined, DialogoFormularioMatrizComponent>,
   );
   private readonly calculo = inject(ServicioCalculoRiesgoGtc45);
+  private readonly asistencia = inject(ServicioAsistenciaRiesgo);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly clasificaciones: Array<{ valor: ClasificacionPeligro; etiqueta: string }> = [
@@ -89,6 +95,18 @@ export class DialogoFormularioMatrizComponent {
   readonly ncValidos = [100, 60, 25, 10];
 
   preview: ResultadoCalculoGtc45 | null = null;
+  justificacionSugerencia = '';
+  sugerenciaPendiente = false;
+  pidiendoSugerencia = false;
+  mensajeErrorSugerencia = '';
+
+  get puedePedirSugerencia(): boolean {
+    return (
+      this.datos.tipo === 'evaluacion' &&
+      !!this.datos.peligroId &&
+      this.datos.puedeSugerir === true
+    );
+  }
 
   readonly formulario = new FormGroup({
     nombre: new FormControl(this.texto('nombre'), {
@@ -144,6 +162,37 @@ export class DialogoFormularioMatrizComponent {
       this.formulario.controls.tipo_control.value === 'EPP' &&
       (this.datos.cantidadControles ?? 0) === 0
     );
+  }
+
+  pedirSugerencia(): void {
+    if (!this.puedePedirSugerencia || !this.datos.peligroId) {
+      return;
+    }
+    this.pidiendoSugerencia = true;
+    this.mensajeErrorSugerencia = '';
+    this.asistencia.sugerirValoracion(this.datos.peligroId).subscribe({
+      next: (sugerencia) => {
+        this.formulario.patchValue({
+          nivel_deficiencia: sugerencia.nivel_deficiencia,
+          nivel_exposicion: sugerencia.nivel_exposicion,
+          nivel_consecuencia: sugerencia.nivel_consecuencia,
+        });
+        this.justificacionSugerencia = sugerencia.justificacion;
+        this.sugerenciaPendiente = true;
+        this.pidiendoSugerencia = false;
+        this.cdr.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        const respuesta = error.error as Partial<RespuestaErrorApi> | null;
+        this.mensajeErrorSugerencia =
+          respuesta?.mensaje ??
+          (error.status === 0
+            ? 'No fue posible conectar con el backend.'
+            : 'No fue posible obtener la sugerencia.');
+        this.pidiendoSugerencia = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   guardar(): void {

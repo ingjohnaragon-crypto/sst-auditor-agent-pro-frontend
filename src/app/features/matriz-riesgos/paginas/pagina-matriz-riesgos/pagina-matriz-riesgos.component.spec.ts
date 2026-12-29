@@ -157,6 +157,8 @@ describe("PaginaMatrizRiesgosComponent", () => {
     expect(texto).not.toContain("+ Agregar proceso");
     expect(texto).not.toContain("Editar proceso");
     expect(texto).not.toContain("+ Control");
+    expect(texto).not.toContain("Sugerir controles");
+    expect(texto).not.toContain("Pedir sugerencia");
   });
 
   it("should mostrar estado inicial cuando hay varias empresas", async () => {
@@ -283,6 +285,11 @@ describe("PaginaMatrizRiesgosComponent", () => {
       nivel_consecuencia: 100,
     });
 
+    matrizApi.guardarEvaluacion.mockClear();
+    modalApi.abrir.mockReturnValueOnce({ closed: of(undefined) });
+    fixture.componentInstance.abrirEvaluacion(nodo);
+    expect(matrizApi.guardarEvaluacion).not.toHaveBeenCalled();
+
     modalApi.abrir.mockReturnValueOnce({
       closed: of({ tipo: "INGENIERIA", descripcion: "Encerramiento" }),
     });
@@ -339,6 +346,80 @@ describe("PaginaMatrizRiesgosComponent", () => {
     };
     fixture.componentInstance.abrirCrearControl(nodoSinEvaluacion);
     expect(fixture.componentInstance.mensajeError).toContain("Primero debes crear");
+  });
+
+  it("should guardar controles sugeridos solo al confirmar", async () => {
+    await crearComponente();
+    const nodo = matriz.procesos[0].peligros[0];
+    modalApi.abrir.mockReturnValueOnce({ closed: of(undefined) });
+    fixture.componentInstance.abrirSugerirControles(nodo);
+    expect(matrizApi.crearControl).not.toHaveBeenCalled();
+
+    modalApi.abrir.mockReturnValueOnce({
+      closed: of([{ tipo: "INGENIERIA", descripcion: "Encerramiento" }]),
+    });
+    fixture.componentInstance.abrirSugerirControles(nodo);
+    expect(matrizApi.crearControl).toHaveBeenCalledWith("evaluacion-1", {
+      tipo: "INGENIERIA",
+      descripcion: "Encerramiento",
+    });
+  });
+
+  it("should no sugerir controles sin permiso o sin evaluación", async () => {
+    await crearComponente("CONSULTA");
+    fixture.componentInstance.abrirSugerirControles(matriz.procesos[0].peligros[0]);
+    expect(modalApi.abrir).not.toHaveBeenCalled();
+
+    establecerUsuario("AUDITOR_SST");
+    fixture.componentInstance.abrirSugerirControles({
+      ...matriz.procesos[0].peligros[0],
+      evaluacion: null,
+      controles: [],
+    });
+    expect(fixture.componentInstance.mensajeError).toContain("Primero debes crear");
+  });
+
+  it("should pintar NP y NR de la matriz recargada tras guardar", async () => {
+    await crearComponente();
+    const nodo = matriz.procesos[0].peligros[0];
+    matrizApi.obtenerMatriz.mockReturnValue(
+      of({
+        ...matriz,
+        procesos: [
+          {
+            ...matriz.procesos[0],
+            peligros: [
+              {
+                ...nodo,
+                evaluacion: {
+                  ...nodo.evaluacion!,
+                  nivel_deficiencia: 6,
+                  nivel_exposicion: 3,
+                  nivel_consecuencia: 25,
+                  nivel_probabilidad: 18,
+                  nivel_riesgo: 450,
+                  interpretacion_nr: "II",
+                  aceptabilidad: "ACEPTABLE_CON_CONTROL",
+                },
+              },
+            ],
+          },
+        ],
+      })
+    );
+    modalApi.abrir.mockReturnValueOnce({
+      closed: of({
+        nivel_deficiencia: 6,
+        nivel_exposicion: 3,
+        nivel_consecuencia: 25,
+      }),
+    });
+    fixture.componentInstance.abrirEvaluacion(nodo);
+    fixture.detectChanges();
+
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? "";
+    expect(texto).toContain("18");
+    expect(texto).toContain("450");
   });
 
   it("should cubrir etiquetas, niveles y error de red", async () => {

@@ -84,6 +84,31 @@
         tipo="informativa"
         mensaje="Vista previa local GTC 45. Al guardar, el backend confirma NP, NR, interpretación y aceptabilidad."
       />
+      <div *ngIf="puedePedirSugerencia" class="flex flex-wrap items-center gap-3">
+        <app-boton
+          tipo="button"
+          variante="secundario"
+          [deshabilitado]="pidiendoSugerencia"
+          [cargando]="pidiendoSugerencia"
+          (alHacerClic)="pedirSugerencia()"
+        >
+          Pedir sugerencia
+        </app-boton>
+      </div>
+      <app-alerta
+        *ngIf="mensajeErrorSugerencia"
+        tipo="error"
+        [mensaje]="mensajeErrorSugerencia"
+      />
+      <app-alerta
+        *ngIf="justificacionSugerencia"
+        tipo="informativa"
+        titulo="Justificación de la sugerencia"
+        [mensaje]="justificacionSugerencia"
+      />
+      <p *ngIf="sugerenciaPendiente" class="text-sm text-slate-600">
+        Revisa y edita ND, NE y NC. Nada se guarda hasta que confirmes.
+      </p>
       <div class="grid gap-4 sm:grid-cols-3">
         <label class="block text-sm font-semibold text-slate-700">
           Deficiencia (ND)
@@ -188,7 +213,9 @@
       <app-boton tipo="button" variante="secundario" (alHacerClic)="cancelar()">
         Cancelar
       </app-boton>
-      <app-boton tipo="submit">Guardar</app-boton>
+      <app-boton tipo="submit">
+        {{ sugerenciaPendiente ? "Confirmar y guardar" : "Guardar" }}
+      </app-boton>
     </footer>
   </form>
 </section>
