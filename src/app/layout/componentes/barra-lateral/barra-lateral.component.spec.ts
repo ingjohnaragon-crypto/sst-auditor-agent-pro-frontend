@@ -18,6 +18,7 @@ describe("BarraLateralComponent", () => {
           { path: "archivos", children: [] },
           { path: "documentos", children: [] },
           { path: "indicadores", children: [] },
+          { path: "consulta-normativa", children: [] },
         ]),
       ],
     }).compileComponents();
@@ -101,5 +102,14 @@ describe("BarraLateralComponent", () => {
 
     expect(indicadores?.getAttribute("href")).toBe("/indicadores");
     expect(indicadores?.textContent).toContain("Indicadores");
+  });
+
+  it("should mostrar el acceso a consulta normativa", () => {
+    const consulta = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[aria-label="Consulta normativa"]'
+    );
+
+    expect(consulta?.getAttribute("href")).toBe("/consulta-normativa");
+    expect(consulta?.textContent).toContain("Consulta");
   });
 });

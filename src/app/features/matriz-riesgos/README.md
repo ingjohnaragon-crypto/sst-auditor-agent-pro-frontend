@@ -13,6 +13,8 @@ Consume la API del backend bajo `environment.apiBaseUrl`:
 - `GET /empresas/{id}/matriz-riesgos`
 - CRUD de `/procesos-actividades`, `/peligros` y `/controles-riesgo`
 - `PUT /peligros/{id}/evaluacion`
+- `POST /peligros/{id}/sugerencias/valoracion` (no persiste; el auditor confirma)
+- `POST /evaluaciones-riesgo/{id}/sugerencias/controles` (no persiste; el auditor confirma)
 
 La fuente de verdad es
 `sst-auditor-agent-pro-backend/ai-specs/specs/api-spec.yml`.
@@ -20,6 +22,8 @@ La fuente de verdad es
 ## Reglas
 
 - El formulario de evaluación envía únicamente ND, NE y NC.
+- «Pedir sugerencia» rellena ND, NE, NC y la justificación. Cancelar no guarda.
+- «Sugerir controles» muestra la propuesta y la cita. Cerrar sin confirmar no crea controles.
 - NP, NR, interpretación y aceptabilidad **persistidos** siempre vienen de la
   respuesta del backend.
 - En el diálogo hay **vista previa local** (`ServicioCalculoRiesgoGtc45`) que

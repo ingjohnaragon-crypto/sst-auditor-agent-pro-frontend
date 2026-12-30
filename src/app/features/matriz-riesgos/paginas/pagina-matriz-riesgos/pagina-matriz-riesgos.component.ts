@@ -9,7 +9,7 @@ import {
   inject,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { Observable, Subscription, finalize } from "rxjs";
+import { Observable, Subscription, concatMap, finalize, from, last } from "rxjs";
 
 import { AlertaComponent, BotonComponent, ServicioLoader, ServicioModal } from "@app/shared";
 
@@ -24,6 +24,10 @@ import {
   DialogoFormularioMatrizComponent,
   ResultadoFormularioMatriz,
 } from "../../componentes/dialogo-formulario-matriz/dialogo-formulario-matriz.component";
+import {
+  DatosSugerenciaControles,
+  DialogoSugerenciaControlesComponent,
+} from "../../componentes/dialogo-sugerencia-controles/dialogo-sugerencia-controles.component";
 import { SemaforoRiesgoComponent } from "../../componentes/semaforo-riesgo/semaforo-riesgo.component";
 import type {
   ControlRiesgo,
@@ -255,10 +259,41 @@ export class PaginaMatrizRiesgosComponent implements OnInit, OnDestroy {
         tipo: "evaluacion",
         titulo: nodo.evaluacion ? "Actualizar evaluación" : "Crear evaluación",
         valores: nodo.evaluacion ? { ...nodo.evaluacion } : undefined,
+        peligroId: nodo.peligro.id,
+        puedeSugerir: this.puedeEscribir,
       },
       (resultado) =>
         this.matrizApi.guardarEvaluacion(nodo.peligro.id, resultado as SolicitudEvaluacion),
       "Evaluación guardada; derivados recalculados por el backend."
+    );
+  }
+
+  abrirSugerirControles(nodo: PeligroMatriz): void {
+    if (!this.puedeEscribir) {
+      return;
+    }
+    if (!nodo.evaluacion) {
+      this.mensajeError = "Primero debes crear la evaluación del peligro.";
+      return;
+    }
+    const evaluacion = nodo.evaluacion;
+    const referencia = this.modal.abrir<
+      SolicitudControl[] | undefined,
+      DatosSugerenciaControles,
+      DialogoSugerenciaControlesComponent
+    >(DialogoSugerenciaControlesComponent, { data: { evaluacionId: evaluacion.id } });
+    this.suscripciones.add(
+      referencia.closed.subscribe((controles) => {
+        if (controles && controles.length > 0) {
+          this.ejecutarMutacion(
+            from(controles).pipe(
+              concatMap((control) => this.matrizApi.crearControl(evaluacion.id, control)),
+              last()
+            ),
+            "Controles sugeridos guardados correctamente."
+          );
+        }
+      })
     );
   }
 

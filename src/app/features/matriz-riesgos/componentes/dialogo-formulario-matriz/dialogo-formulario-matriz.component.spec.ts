@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DIALOG_DATA, DialogRef } from "@angular/cdk/dialog";
 
+import { of, throwError } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+
+import { ServicioAsistenciaRiesgo } from "../../servicios/servicio-asistencia-riesgo";
 import {
   DatosFormularioMatriz,
   DialogoFormularioMatrizComponent,
@@ -9,6 +13,7 @@ import {
 describe("DialogoFormularioMatrizComponent", () => {
   let fixture: ComponentFixture<DialogoFormularioMatrizComponent>;
   const cerrar = jest.fn();
+  const asistencia = { sugerirValoracion: jest.fn() };
 
   async function crear(datos: DatosFormularioMatriz): Promise<void> {
     TestBed.resetTestingModule();
@@ -17,13 +22,17 @@ describe("DialogoFormularioMatrizComponent", () => {
       providers: [
         { provide: DIALOG_DATA, useValue: datos },
         { provide: DialogRef, useValue: { close: cerrar } },
+        { provide: ServicioAsistenciaRiesgo, useValue: asistencia },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(DialogoFormularioMatrizComponent);
     fixture.detectChanges();
   }
 
-  beforeEach(() => cerrar.mockClear());
+  beforeEach(() => {
+    cerrar.mockClear();
+    asistencia.sugerirValoracion.mockReset();
+  });
 
   it("should emitir solamente ND NE y NC al guardar evaluación", async () => {
     await crear({
@@ -178,5 +187,125 @@ describe("DialogoFormularioMatrizComponent", () => {
       tipo: "EPP",
       descripcion: "Respirador",
     });
+  });
+
+  it("should pedir sugerencia sin cerrar ni guardar la evaluación", async () => {
+    asistencia.sugerirValoracion.mockReturnValue(
+      of({
+        nivel_deficiencia: 6,
+        nivel_exposicion: 3,
+        nivel_consecuencia: 25,
+        justificacion: "Exposición frecuente a ruido.",
+        requiere_confirmacion: true,
+      })
+    );
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      peligroId: "peligro-1",
+      puedeSugerir: true,
+      valores: {
+        nivel_deficiencia: 2,
+        nivel_exposicion: 2,
+        nivel_consecuencia: 10,
+      },
+    });
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain("Pedir sugerencia");
+    fixture.componentInstance.pedirSugerencia();
+    fixture.detectChanges();
+
+    expect(asistencia.sugerirValoracion).toHaveBeenCalledWith("peligro-1");
+    expect(cerrar).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.formulario.controls.nivel_deficiencia.value).toBe(6);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      "Exposición frecuente a ruido."
+    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain("Confirmar y guardar");
+  });
+
+  it("should no mostrar Pedir sugerencia si el rol no puede escribir", async () => {
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      peligroId: "peligro-1",
+      puedeSugerir: false,
+    });
+
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain("Pedir sugerencia");
+  });
+
+  it("should mostrar alerta si la sugerencia responde 503", async () => {
+    asistencia.sugerirValoracion.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 503,
+            error: {
+              codigo: "PROVEEDOR_MODELO_NO_DISPONIBLE",
+              mensaje: "El proveedor del modelo no está disponible",
+            },
+          })
+      )
+    );
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      peligroId: "peligro-1",
+      puedeSugerir: true,
+    });
+
+    fixture.componentInstance.pedirSugerencia();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      "El proveedor del modelo no está disponible"
+    );
+    expect(cerrar).not.toHaveBeenCalled();
+  });
+
+  it("should no pedir sugerencia si falta el peligro persistido", async () => {
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      puedeSugerir: true,
+    });
+
+    fixture.componentInstance.pedirSugerencia();
+
+    expect(asistencia.sugerirValoracion).not.toHaveBeenCalled();
+  });
+
+  it("should mostrar error de red al pedir sugerencia", async () => {
+    asistencia.sugerirValoracion.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 0 }))
+    );
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      peligroId: "peligro-1",
+      puedeSugerir: true,
+    });
+
+    fixture.componentInstance.pedirSugerencia();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.mensajeErrorSugerencia).toContain("conectar");
+  });
+
+  it("should mostrar error genérico si la sugerencia no trae mensaje", async () => {
+    asistencia.sugerirValoracion.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 500, error: {} }))
+    );
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      peligroId: "peligro-1",
+      puedeSugerir: true,
+    });
+
+    fixture.componentInstance.pedirSugerencia();
+
+    expect(fixture.componentInstance.mensajeErrorSugerencia).toContain("sugerencia");
   });
 });

@@ -86,6 +86,13 @@ export const rutasApp: Routes = [
           ),
       },
       {
+        path: "consulta-normativa",
+        loadComponent: () =>
+          import("./features/consulta-normativa/paginas/pagina-consulta-normativa/pagina-consulta-normativa.component").then(
+            (modulo) => modulo.PaginaConsultaNormativaComponent
+          ),
+      },
+      {
         path: "ejemplo-sensible",
         component: PaginaEjemploSensibleComponent,
         canActivate: [guardRoles],

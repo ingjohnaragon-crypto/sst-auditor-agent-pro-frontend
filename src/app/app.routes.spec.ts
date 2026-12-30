@@ -47,6 +47,17 @@ describe('rutasApp', () => {
     expect(indicadoresIndex).toBeLessThan(wildcardIndex);
   });
 
+  it('should definir la ruta de consulta normativa antes del wildcard', () => {
+    const shell = rutasApp.find((r) => r.path === '');
+    const consulta = shell?.children?.find((r) => r.path === 'consulta-normativa');
+    const wildcardIndex = shell?.children?.findIndex((r) => r.path === '**') ?? -1;
+    const consultaIndex = shell?.children?.findIndex((r) => r.path === 'consulta-normativa') ?? -1;
+
+    expect(consulta?.loadComponent).toBeDefined();
+    expect(consultaIndex).toBeGreaterThanOrEqual(0);
+    expect(consultaIndex).toBeLessThan(wildcardIndex);
+  });
+
   it('should restringir ejemplo-sensible a roles de auditoria sensible', () => {
     const shell = rutasApp.find((r) => r.path === '');
     const sensible = shell?.children?.find((r) => r.path === 'ejemplo-sensible');
