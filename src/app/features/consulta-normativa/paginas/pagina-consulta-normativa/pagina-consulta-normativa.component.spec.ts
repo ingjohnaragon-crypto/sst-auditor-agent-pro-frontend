@@ -54,6 +54,24 @@ describe("PaginaConsultaNormativaComponent", () => {
     expect(texto).toContain("no reemplaza la calificación");
   });
 
+  it("should mostrar la respuesta en párrafos y listas", async () => {
+    consultaApi.consultar.mockReturnValue(
+      of({
+        respuesta: "El **ciclo PHVA**:\n\n1. Planear\n2. Hacer\n\n- Verificar",
+        aviso: "Aviso de apoyo",
+      })
+    );
+    await crear();
+    fixture.componentInstance.formulario.controls.pregunta.setValue("¿Cómo mejorar?");
+    fixture.componentInstance.enviar();
+    fixture.detectChanges();
+
+    const seccion = (fixture.nativeElement as HTMLElement).querySelector("section[aria-live]");
+    expect(seccion?.querySelector("p")?.textContent?.trim()).toBe("El ciclo PHVA:");
+    expect(seccion?.querySelectorAll("ol li")).toHaveLength(2);
+    expect(seccion?.querySelector("ul li")?.textContent?.trim()).toBe("Verificar");
+  });
+
   it("should no llamar al API sin empresa seleccionada", async () => {
     empresasApi.listar.mockReturnValue(
       of([

@@ -1,4 +1,4 @@
-import { NgIf } from '@angular/common';
+import { NgFor, NgIf, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -20,12 +20,15 @@ import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empres
 import type { RespuestaErrorApi } from '../../../../nucleo/auth/modelos';
 import type { RespuestaConsultaNormativa } from '../../modelos/consulta-normativa.model';
 import { ServicioConsultaNormativa } from '../../servicios/servicio-consulta-normativa';
+import { dividirEnBloques, type BloqueRespuesta } from '../../utilidades/bloques-respuesta';
 
 @Component({
   selector: 'app-pagina-consulta-normativa',
   standalone: true,
   imports: [
+    NgFor,
     NgIf,
+    NgTemplateOutlet,
     ReactiveFormsModule,
     AlertaComponent,
     BotonComponent,
@@ -48,6 +51,7 @@ export class PaginaConsultaNormativaComponent implements OnInit, OnDestroy {
   consultando = false;
   mensajeError = '';
   resultado: RespuestaConsultaNormativa | null = null;
+  bloques: BloqueRespuesta[] = [];
 
   readonly formulario = this.fb.nonNullable.group({
     pregunta: ['', [Validators.required, Validators.pattern(/\S/)]],
@@ -121,6 +125,7 @@ export class PaginaConsultaNormativaComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (resultado) => {
             this.resultado = resultado;
+            this.bloques = dividirEnBloques(resultado.respuesta);
           },
           error: (error: HttpErrorResponse) => this.mostrarError(error),
         })
