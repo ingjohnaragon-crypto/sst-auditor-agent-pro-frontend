@@ -65,11 +65,45 @@
 
   <section
     *ngIf="resultado as consulta"
-    class="space-y-3 rounded-panel border border-slate-200 bg-white p-5 shadow-sm"
+    class="rounded-panel border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
     aria-live="polite"
   >
     <h2 class="text-lg font-black text-slate-900">Respuesta</h2>
-    <p class="text-sm text-slate-700">{{ consulta.respuesta }}</p>
-    <app-alerta tipo="advertencia" titulo="Aviso" [mensaje]="consulta.aviso" />
+    <div class="mt-4 space-y-3 break-words text-[15px] leading-7 text-slate-700">
+      <ng-container *ngFor="let bloque of bloques">
+        <p *ngIf="bloque.tipo === 'parrafo'">
+          <ng-container *ngTemplateOutlet="lineaRespuesta; context: { $implicit: bloque.linea }" />
+        </p>
+        <ol
+          *ngIf="bloque.tipo === 'numerada'"
+          class="list-decimal space-y-2 pl-6 marker:font-semibold marker:text-slate-900"
+          [attr.start]="bloque.inicio"
+        >
+          <li *ngFor="let item of bloque.items" class="pl-1">
+            <ng-container *ngTemplateOutlet="lineaRespuesta; context: { $implicit: item }" />
+          </li>
+        </ol>
+        <ul
+          *ngIf="bloque.tipo === 'vinetas'"
+          class="list-disc space-y-2 pl-6 marker:text-slate-400"
+        >
+          <li *ngFor="let item of bloque.items" class="pl-1">
+            <ng-container *ngTemplateOutlet="lineaRespuesta; context: { $implicit: item }" />
+          </li>
+        </ul>
+      </ng-container>
+    </div>
+    <div class="mt-6 border-t border-slate-100 pt-5">
+      <app-alerta tipo="advertencia" titulo="Aviso" [mensaje]="consulta.aviso" />
+    </div>
   </section>
+
+  <ng-template #lineaRespuesta let-linea>
+    <span
+      *ngFor="let fragmento of linea"
+      [class.font-semibold]="fragmento.enfasis"
+      [class.text-slate-900]="fragmento.enfasis"
+      >{{ fragmento.texto }}</span
+    >
+  </ng-template>
 </main>
