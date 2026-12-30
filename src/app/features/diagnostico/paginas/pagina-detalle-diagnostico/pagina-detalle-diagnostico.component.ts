@@ -13,7 +13,11 @@ import { finalize } from 'rxjs/operators';
 
 import { AlertaComponent, BotonComponent } from '@app/shared';
 
-import { ROLES_ESCRITURA_DIAGNOSTICO } from '../../../../nucleo/auth/constantes-roles';
+import {
+  DIAGNOSTICO_DESCARGAR,
+  DIAGNOSTICO_EDITAR,
+  DIAGNOSTICO_FINALIZAR,
+} from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { dispararDescargaBlob } from '../../../archivos/utilidades/formato-archivo';
 import { mensajeErrorHttp as mensajeErrorDescarga } from '../../../archivos/utilidades/mensaje-error-http';
@@ -52,8 +56,6 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   private readonly reportesPdf = inject(ServicioReportesPdf);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly suscripciones = new Subscription();
-  private readonly rolesEscritura = [...ROLES_ESCRITURA_DIAGNOSTICO];
-
   estandares: EstandarMinimo[] = [];
   cargando = true;
   soloLecturaQuery = false;
@@ -89,8 +91,11 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   }
 
   get puedeEscribir(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return !!rol && this.rolesEscritura.includes(rol) && !this.soloLecturaQuery;
+    return this.autenticacion.tienePermiso(DIAGNOSTICO_EDITAR) && !this.soloLecturaQuery;
+  }
+
+  get puedeFinalizar(): boolean {
+    return this.autenticacion.tienePermiso(DIAGNOSTICO_FINALIZAR) && !this.soloLecturaQuery;
   }
 
   get firmaCalificaciones(): string {
@@ -98,7 +103,7 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   }
 
   get puedeDescargarEvaluacion(): boolean {
-    return !!this.autoevaluacion?.puntaje_total;
+    return !!this.autoevaluacion?.puntaje_total && this.autenticacion.tienePermiso(DIAGNOSTICO_DESCARGAR);
   }
 
   ngOnInit(): void {
@@ -148,6 +153,9 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   }
 
   finalizar(): void {
+    if (!this.puedeFinalizar) {
+      return;
+    }
     this.escritura.finalizar();
   }
 

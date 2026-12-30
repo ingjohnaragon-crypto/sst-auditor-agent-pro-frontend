@@ -5,10 +5,8 @@
       Hola, {{ autenticacion.usuarioActual()?.nombre_completo ?? 'usuario' }}
     </h1>
     <p class="mt-2 text-sm text-slate-500">
-      Rol:
-      <span class="font-semibold text-slate-700">{{
-        autenticacion.usuarioActual()?.rol ?? '—'
-      }}</span>
+      Perfiles:
+      <span class="font-semibold text-slate-700">{{ nombresPerfiles }}</span>
       · Gestión integral del SG-SST
     </p>
     <div class="mt-6 flex flex-wrap gap-3">
@@ -17,6 +15,7 @@
         Actualizar resumen
       </app-boton>
       <app-boton
+        *appSiTienePermiso="'inicio.descargar'"
         variante="secundario"
         [deshabilitado]="!empresaSeleccionadaId || descargandoReporteEjecutivo"
         [cargando]="descargandoReporteEjecutivo"
@@ -25,7 +24,7 @@
         Descargar reporte ejecutivo
       </app-boton>
       <app-boton
-        *appSiTieneRol="['ADMINISTRADOR', 'AUDITOR_SST']"
+        *appSiTienePermiso="'diagnostico.crear'"
         variante="primario"
         (alHacerClic)="mostrarNuevaAutoevaluacion()"
       >
@@ -68,6 +67,7 @@
       [mensaje]="mensajeIrrenunciables"
     />
     <a
+      *ngIf="puedeVerDiagnostico"
       class="inline-flex text-sm font-semibold text-red-700 underline"
       [routerLink]="['/diagnostico', autoevaluacionAlertaId]"
     >
@@ -115,13 +115,13 @@
       </app-tarjeta-resumen>
 
       <a
-        *ngIf="autoevaluacionPlanId"
+        *ngIf="autoevaluacionPlanId && puedeVerPlanes && puedeVerDiagnostico"
         class="block"
         [routerLink]="['/planes-mejora', autoevaluacionPlanId]"
       >
         <ng-container *ngTemplateOutlet="tarjetaPlanes" />
       </a>
-      <ng-container *ngIf="!autoevaluacionPlanId">
+      <ng-container *ngIf="!autoevaluacionPlanId || !puedeVerPlanes || !puedeVerDiagnostico">
         <ng-container *ngTemplateOutlet="tarjetaPlanes" />
       </ng-container>
       <ng-template #tarjetaPlanes>
@@ -147,7 +147,7 @@
 
       <app-tarjeta-resumen
         titulo="Sesión actual"
-        [valor]="autenticacion.usuarioActual()?.rol ?? '—'"
+        [valor]="nombresPerfiles"
         [subtitulo]="autenticacion.usuarioActual()?.correo ?? 'Perfil autenticado'"
         color="sky"
       >
@@ -192,6 +192,7 @@
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <a
+          *ngIf="puedeVerDiagnostico"
           routerLink="/diagnostico"
           class="group rounded-control border border-indigo-100 bg-indigo-50 p-5 transition hover:border-indigo-200 hover:bg-indigo-100"
         >
@@ -203,22 +204,6 @@
           </div>
           <p class="text-xs leading-relaxed text-indigo-600">
             Autoevaluación de estándares mínimos de la Resolución 0312.
-          </p>
-        </a>
-
-        <a
-          *appSiTieneRol="['ADMINISTRADOR', 'AUDITOR_SST']"
-          routerLink="/ejemplo-sensible"
-          class="group rounded-control border border-indigo-100 bg-indigo-50 p-5 transition hover:border-indigo-200 hover:bg-indigo-100"
-        >
-          <div class="mb-3 flex items-center justify-between">
-            <span class="sst-etiqueta text-xs text-indigo-700">Área de auditoría</span>
-            <span class="text-indigo-500 transition group-hover:translate-x-1" aria-hidden="true">
-              →
-            </span>
-          </div>
-          <p class="text-xs leading-relaxed text-indigo-600">
-            Acceso restringido para gestión especializada.
           </p>
         </a>
       </div>
@@ -261,6 +246,7 @@
           <app-boton variante="secundario" (alHacerClic)="reintentarSelector()">Reintentar</app-boton>
         </div>
         <app-panel-cumplimiento-phva
+          *ngIf="puedeVerDiagnostico"
           [autoevaluacionId]="autoevaluacionId"
           variante="oscuro"
           (alCargarCumplimiento)="alCargarCumplimiento($event)"

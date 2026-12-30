@@ -1,0 +1,86 @@
+<main class="mx-auto max-w-7xl space-y-6">
+  <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div>
+      <p class="sst-etiqueta">Administración</p>
+      <h1 class="mt-2 text-3xl font-black tracking-tight text-slate-900">Accesos</h1>
+      <p class="mt-2 max-w-3xl text-sm text-slate-600">
+        Gestiona usuarios, perfiles y la matriz de permisos. El API autoriza cada cambio.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <app-boton *ngIf="pestana === 'usuarios'" (alHacerClic)="abrirCrearUsuario()">
+        Nuevo usuario
+      </app-boton>
+      <app-boton *ngIf="pestana === 'perfiles'" (alHacerClic)="abrirCrearPerfil()">
+        Nuevo perfil
+      </app-boton>
+    </div>
+  </header>
+
+  <app-alerta
+    *ngIf="mensajeError"
+    tipo="error"
+    titulo="No fue posible completar la operación"
+    [mensaje]="mensajeError"
+    [cerrable]="true"
+    (alCerrar)="mensajeError = ''"
+  />
+  <app-alerta
+    *ngIf="mensajeExito"
+    tipo="exito"
+    [mensaje]="mensajeExito"
+    [cerrable]="true"
+    (alCerrar)="mensajeExito = ''"
+  />
+
+  <nav class="flex flex-wrap gap-2" aria-label="Secciones de accesos">
+    <app-boton
+      [variante]="pestana === 'usuarios' ? 'primario' : 'secundario'"
+      (alHacerClic)="cambiarPestana('usuarios')"
+    >
+      Usuarios
+    </app-boton>
+    <app-boton
+      [variante]="pestana === 'perfiles' ? 'primario' : 'secundario'"
+      (alHacerClic)="cambiarPestana('perfiles')"
+    >
+      Perfiles
+    </app-boton>
+    <app-boton
+      [variante]="pestana === 'matriz' ? 'primario' : 'secundario'"
+      (alHacerClic)="cambiarPestana('matriz')"
+    >
+      Matriz
+    </app-boton>
+  </nav>
+
+  <p *ngIf="cargando" role="status" class="text-sm text-slate-500">Cargando accesos…</p>
+
+  <app-tabla-usuarios-accesos
+    *ngIf="pestana === 'usuarios'"
+    [usuarios]="usuarios"
+    [cargando]="cargando"
+    (alEditar)="abrirEditarUsuario($event)"
+    (alCambiarEstado)="cambiarEstadoUsuario($event)"
+  />
+
+  <app-lista-perfiles-accesos
+    *ngIf="pestana === 'perfiles'"
+    [perfiles]="perfiles"
+    [perfilSeleccionadoId]="perfilSeleccionado?.id ?? ''"
+    (alSeleccionar)="seleccionarPerfil($event)"
+    (alAbrirMatriz)="abrirMatrizPerfil($event)"
+    (alEditar)="abrirEditarPerfil($event)"
+    (alEliminar)="eliminarPerfil($event)"
+  />
+
+  <app-matriz-permisos-accesos
+    *ngIf="pestana === 'matriz'"
+    [funcionalidades]="funcionalidades"
+    [perfil]="perfilSeleccionado"
+    [permisos]="permisosEdicion"
+    [guardando]="guardandoMatriz"
+    (alCambiar)="actualizarPermisos($event)"
+    (alGuardar)="guardarPermisos($event)"
+  />
+</main>

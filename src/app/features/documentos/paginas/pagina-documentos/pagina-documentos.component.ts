@@ -14,7 +14,10 @@ import { finalize } from 'rxjs/operators';
 
 import { AlertaComponent, BotonComponent } from '@app/shared';
 
-import { ROLES_ESCRITURA_SST } from '../../../../nucleo/auth/constantes-roles';
+import {
+  DOCUMENTOS_DESCARGAR,
+  DOCUMENTOS_EDITAR,
+} from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { dispararDescargaBlob } from '../../../archivos/utilidades/formato-archivo';
 import { mensajeErrorHttp } from '../../../archivos/utilidades/mensaje-error-http';
@@ -75,8 +78,11 @@ export class PaginaDocumentosComponent implements OnInit, OnDestroy {
   readonly trackEmpresa = (_: number, empresa: Empresa): string => empresa.id;
 
   get puedeEscribir(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return !!rol && ROLES_ESCRITURA_SST.includes(rol);
+    return this.autenticacion.tienePermiso(DOCUMENTOS_EDITAR);
+  }
+
+  get puedeDescargar(): boolean {
+    return this.autenticacion.tienePermiso(DOCUMENTOS_DESCARGAR);
   }
 
   get avancePorcentaje(): number {
@@ -217,7 +223,7 @@ export class PaginaDocumentosComponent implements OnInit, OnDestroy {
   }
 
   descargarActaCopasst(): void {
-    if (!this.empresaSeleccionadaId || this.descargandoActa) {
+    if (!this.puedeDescargar || !this.empresaSeleccionadaId || this.descargandoActa) {
       return;
     }
     this.descargandoActa = true;
@@ -239,7 +245,7 @@ export class PaginaDocumentosComponent implements OnInit, OnDestroy {
   }
 
   descargar(tipoId: string): void {
-    if (!this.empresaSeleccionadaId || this.descargandoTipoId) {
+    if (!this.puedeDescargar || !this.empresaSeleccionadaId || this.descargandoTipoId) {
       return;
     }
     const doc = this.documentos.find((d) => d.tipo_id === tipoId);

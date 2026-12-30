@@ -10,7 +10,7 @@
   <article *ngFor="let actividad of plan?.actividades; trackBy: trackActividad" class="space-y-3 rounded-2xl border border-slate-200 p-4">
     <p class="font-semibold text-slate-900">{{ actividad.descripcion }}</p>
 
-    <ng-container *appSiTieneRol="['ADMINISTRADOR', 'AUDITOR_SST']">
+    <ng-container *appSiTienePermiso="'planes_mejora.editar'">
       <ng-container *ngIf="edicion[actividad.id] as edicionActividad">
         <label class="block text-sm text-slate-600">
           Responsable
@@ -36,14 +36,14 @@
       </ng-container>
     </ng-container>
 
-    <ng-container *ngIf="!puedeEscribir">
+    <ng-container *ngIf="!puedeEditar">
       <p>{{ actividad.responsable }}</p>
       <p>{{ actividad.indicador }}</p>
     </ng-container>
   </article>
 
   <ng-container *ngIf="plan">
-    <ng-container *appSiTieneRol="['ADMINISTRADOR', 'AUDITOR_SST']">
+    <ng-container *appSiTienePermiso="'planes_mejora.crear'">
       <form class="space-y-3 rounded-2xl border border-slate-200 p-4">
         <label class="block text-sm text-slate-600">
           Descripción

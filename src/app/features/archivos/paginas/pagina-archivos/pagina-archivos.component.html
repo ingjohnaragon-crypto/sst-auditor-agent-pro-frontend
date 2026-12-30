@@ -11,7 +11,7 @@
   <app-alerta
     *ngIf="!puedeEscribir"
     tipo="informativa"
-    mensaje="Tu rol es de consulta. Puedes listar y descargar, pero no cargar ni eliminar archivos."
+    mensaje="Tu perfil es de consulta. Puedes listar y descargar, pero no cargar ni eliminar archivos."
   />
   <app-alerta
     *ngIf="mensajeError"
@@ -67,7 +67,7 @@
 
   <ng-container *ngIf="empresaSeleccionadaId">
     <app-zona-carga-archivo
-      *ngIf="puedeEscribir"
+      *ngIf="puedeCrear"
       [subiendo]="subiendo"
       [error]="errorCarga"
       (alSeleccionarArchivo)="alSeleccionarArchivo($event)"
@@ -78,7 +78,8 @@
     <app-lista-archivos
       *ngIf="!cargandoLista"
       [archivos]="archivos"
-      [puedeEscribir]="puedeEscribir"
+      [puedeEscribir]="puedeEliminar"
+      [puedeDescargar]="puedeDescargar"
       [descargandoId]="descargandoId"
       [eliminandoId]="eliminandoId"
       (alDescargar)="descargar($event)"

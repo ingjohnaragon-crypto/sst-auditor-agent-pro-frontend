@@ -14,6 +14,7 @@ import type {
   RolUsuario,
   UsuarioAutenticado,
 } from '../../../../nucleo/auth/modelos/usuario-autenticado';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import * as formatoArchivo from '../../../archivos/utilidades/formato-archivo';
 import type { Autoevaluacion, Empresa, RespuestaCumplimientoPhva } from '../../../diagnostico/modelos';
 import { ServicioAutoevaluaciones } from '../../../diagnostico/servicios/servicio-autoevaluaciones';
@@ -80,12 +81,7 @@ describe('PaginaDashboardComponent', () => {
   }
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: 'usuario-1',
-      nombre_completo: 'Ana Auditora',
-      correo: 'ana@empresa.com',
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   async function crearComponente(): Promise<void> {
@@ -100,6 +96,9 @@ describe('PaginaDashboardComponent', () => {
           provide: ServicioAutenticacion,
           useValue: {
             usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+            nombresPerfiles: () =>
+              (usuario()?.perfiles ?? []).map((perfil) => perfil.nombre).join(', ') || 'Sin perfil',
             cerrarSesion: jest.fn(),
           },
         },
@@ -135,10 +134,10 @@ describe('PaginaDashboardComponent', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach((n) => n.remove());
   });
 
-  it('should saludar con nombre y rol del usuario', () => {
+  it('should saludar con nombre y perfiles del usuario', () => {
     const texto = (fixture!.nativeElement as HTMLElement).textContent;
     expect(texto).toContain('Hola, Ana Auditora');
-    expect(texto).toContain('AUDITOR_SST');
+    expect(texto).toContain('Auditor SST');
   });
 
   it('should mostrar resumen y actividad reciente', () => {
@@ -239,13 +238,12 @@ describe('PaginaDashboardComponent', () => {
     expect(obtenerResumen).toHaveBeenCalledTimes(1);
   });
 
-  it('should ocultar acceso de auditoria a rol CONSULTA', () => {
-    establecerUsuario('CONSULTA');
+  it('should ocultar el enlace de diagnostico sin diagnostico.ver', () => {
+    usuario.set(usuarioPrueba('CONSULTA', ['inicio.ver']));
     fixture!.detectChanges();
-    const enlace = (fixture!.nativeElement as HTMLElement).querySelector(
-      'a[href="/ejemplo-sensible"]'
-    );
-    expect(enlace).toBeNull();
+    expect(
+      (fixture!.nativeElement as HTMLElement).querySelector('a[href="/diagnostico"]')
+    ).toBeNull();
   });
 
   it('should navegar a diagnostico al CTA de nueva autoevaluacion', () => {
@@ -676,6 +674,20 @@ describe('PaginaDashboardComponent', () => {
     expect(descargarReporteEjecutivo).toHaveBeenCalledWith('e-1');
     expect(spy).toHaveBeenCalledWith(expect.any(Blob), 'reporte-ejecutivo.pdf');
     spy.mockRestore();
+  });
+
+  it('should no descargar reporte ejecutivo sin inicio.descargar', () => {
+    usuario.set(usuarioPrueba('CONSULTA', ['inicio.ver']));
+    fixture!.componentInstance.empresaSeleccionadaId = 'e-1';
+    fixture!.componentInstance.descargarReporteEjecutivo();
+    expect(descargarReporteEjecutivo).not.toHaveBeenCalled();
+  });
+
+  it('should no pedir autoevaluaciones sin diagnostico.ver', () => {
+    usuario.set(usuarioPrueba('CONSULTA', ['inicio.ver']));
+    listarPorEmpresa.mockClear();
+    fixture!.componentInstance.seleccionarEmpresa('e-1');
+    expect(listarPorEmpresa).not.toHaveBeenCalled();
   });
 
   it('should no descargar reporte ejecutivo sin empresa', () => {

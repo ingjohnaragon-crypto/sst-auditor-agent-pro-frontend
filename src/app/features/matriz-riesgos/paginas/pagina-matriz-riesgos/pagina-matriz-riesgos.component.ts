@@ -13,7 +13,11 @@ import { Observable, Subscription, concatMap, finalize, from, last } from "rxjs"
 
 import { AlertaComponent, BotonComponent, ServicioLoader, ServicioModal } from "@app/shared";
 
-import { ROLES_ESCRITURA_SST } from "../../../../nucleo/auth/constantes-roles";
+import {
+  MATRIZ_RIESGOS_CREAR,
+  MATRIZ_RIESGOS_EDITAR,
+  MATRIZ_RIESGOS_ELIMINAR,
+} from "../../../../nucleo/auth/constantes-permisos";
 import { ServicioAutenticacion } from "../../../../nucleo/auth/servicio-autenticacion";
 import {
   DatosConfirmacion,
@@ -86,9 +90,20 @@ export class PaginaMatrizRiesgosComponent implements OnInit, OnDestroy {
   readonly trackPeligro = (_indice: number, nodo: PeligroMatriz): string => nodo.peligro.id;
   readonly trackControl = (_indice: number, control: ControlRiesgo): string => control.id;
 
+  get puedeCrear(): boolean {
+    return this.autenticacion.tienePermiso(MATRIZ_RIESGOS_CREAR);
+  }
+
+  get puedeEditar(): boolean {
+    return this.autenticacion.tienePermiso(MATRIZ_RIESGOS_EDITAR);
+  }
+
+  get puedeEliminar(): boolean {
+    return this.autenticacion.tienePermiso(MATRIZ_RIESGOS_ELIMINAR);
+  }
+
   get puedeEscribir(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return !!rol && ROLES_ESCRITURA_SST.includes(rol);
+    return this.puedeCrear || this.puedeEditar || this.puedeEliminar;
   }
 
   ngOnInit(): void {
@@ -184,7 +199,7 @@ export class PaginaMatrizRiesgosComponent implements OnInit, OnDestroy {
   }
 
   abrirCrearProceso(): void {
-    if (!this.puedeEscribir || !this.empresaSeleccionadaId) {
+    if (!this.puedeCrear || !this.empresaSeleccionadaId) {
       return;
     }
     this.abrirFormulario(
@@ -260,7 +275,7 @@ export class PaginaMatrizRiesgosComponent implements OnInit, OnDestroy {
         titulo: nodo.evaluacion ? "Actualizar evaluación" : "Crear evaluación",
         valores: nodo.evaluacion ? { ...nodo.evaluacion } : undefined,
         peligroId: nodo.peligro.id,
-        puedeSugerir: this.puedeEscribir,
+        puedeSugerir: this.puedeEditar,
       },
       (resultado) =>
         this.matrizApi.guardarEvaluacion(nodo.peligro.id, resultado as SolicitudEvaluacion),
@@ -269,7 +284,7 @@ export class PaginaMatrizRiesgosComponent implements OnInit, OnDestroy {
   }
 
   abrirSugerirControles(nodo: PeligroMatriz): void {
-    if (!this.puedeEscribir) {
+    if (!this.puedeEditar) {
       return;
     }
     if (!nodo.evaluacion) {
@@ -365,7 +380,7 @@ export class PaginaMatrizRiesgosComponent implements OnInit, OnDestroy {
     ejecutar: (resultado: ResultadoFormularioMatriz) => Observable<unknown>,
     mensajeExito: string
   ): void {
-    if (!this.puedeEscribir) {
+    if (!this.puedeCrear && !this.puedeEditar) {
       return;
     }
     const referencia = this.modal.abrir<
@@ -387,7 +402,7 @@ export class PaginaMatrizRiesgosComponent implements OnInit, OnDestroy {
     eliminar: () => Observable<void>,
     mensajeExito: string
   ): void {
-    if (!this.puedeEscribir) {
+    if (!this.puedeEliminar) {
       return;
     }
     const referencia = this.modal.abrir<boolean, DatosConfirmacion, DialogoConfirmacionComponent>(

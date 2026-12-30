@@ -13,7 +13,7 @@
   <app-alerta
     *ngIf="!puedeEscribir"
     tipo="informativa"
-    mensaje="Tu rol es de consulta. Puedes ver y descargar, pero no cargar ni marcar revisado."
+    mensaje="Tu perfil es de consulta. Puedes ver y descargar, pero no cargar ni marcar revisado."
   />
   <app-alerta
     *ngIf="mensajeError"
@@ -55,6 +55,7 @@
         Actualizar
       </app-boton>
       <app-boton
+        *ngIf="puedeDescargar"
         variante="secundario"
         [deshabilitado]="!empresaSeleccionadaId || descargandoActa"
         [cargando]="descargandoActa"
@@ -111,6 +112,7 @@
       <app-lista-documentos-fase
         [vistas]="vistasFase"
         [puedeEscribir]="puedeEscribir"
+        [puedeDescargar]="puedeDescargar"
         [subiendoTipoId]="subiendoTipoId"
         [descargandoTipoId]="descargandoTipoId"
         [revisandoTipoId]="revisandoTipoId"

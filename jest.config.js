@@ -9,6 +9,7 @@ module.exports = {
   collectCoverageFrom: [
     'src/app/**/*.ts',
     '!src/app/**/index.ts',
+    '!src/app/**/pruebas/**',
     '!src/main.ts',
     '!src/app/app.routes.ts',
   ],

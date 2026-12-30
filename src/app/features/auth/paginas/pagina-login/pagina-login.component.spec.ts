@@ -8,6 +8,7 @@ import { PaginaLoginComponent } from './pagina-login.component';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { environment } from '../../../../../environments/environment';
 import type { UsuarioAutenticado } from '../../../../nucleo/auth/modelos/usuario-autenticado';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 
 describe('PaginaLoginComponent', () => {
   let fixture: ComponentFixture<PaginaLoginComponent>;
@@ -16,16 +17,11 @@ describe('PaginaLoginComponent', () => {
   let httpMock: HttpTestingController;
   let returnUrlMock: string | null;
 
-  const usuario: UsuarioAutenticado = {
-    id: '1',
-    nombre_completo: 'Ana',
-    correo: 'ana@empresa.com',
-    rol: 'AUDITOR_SST',
-  };
+  const usuario: UsuarioAutenticado = usuarioPrueba('AUDITOR_SST');
 
   beforeEach(async () => {
     sessionStorage.clear();
-    returnUrlMock = '/ejemplo-sensible';
+    returnUrlMock = '/diagnostico';
 
     await TestBed.configureTestingModule({
       imports: [PaginaLoginComponent],
@@ -95,10 +91,10 @@ describe('PaginaLoginComponent', () => {
     const yoReq = httpMock.expectOne(`${environment.apiBaseUrl}/auth/yo`);
     yoReq.flush(usuario);
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/ejemplo-sensible');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/diagnostico');
   });
 
-  it('should navegar a /dashboard tras login exitoso sin returnUrl', () => {
+  it('should navegar a / tras login exitoso sin returnUrl', () => {
     returnUrlMock = null;
     crearComponente();
     component.formulario.setValue({
@@ -117,7 +113,7 @@ describe('PaginaLoginComponent', () => {
     const yoReq = httpMock.expectOne(`${environment.apiBaseUrl}/auth/yo`);
     yoReq.flush(usuario);
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
   });
 
   it('should redirigir fuera del login si ya hay sesion hidratada', () => {
@@ -130,7 +126,7 @@ describe('PaginaLoginComponent', () => {
     const yoReq = httpMock.expectOne(`${environment.apiBaseUrl}/auth/yo`);
     yoReq.flush(usuario);
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/');
   });
 
   it('should mostrar error y liberar el boton si el login falla', () => {

@@ -8,8 +8,12 @@ import {
   inject,
 } from '@angular/core';
 
+import {
+  PLANES_MEJORA_EDITAR,
+  PLANES_MEJORA_ELIMINAR,
+} from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
-import { SiTieneRolDirective } from '../../../../shared/directivas/si-tiene-rol.directive';
+import { SiTienePermisoDirective } from '../../../../shared/directivas/si-tiene-permiso.directive';
 import type { ActividadCronograma } from '../../modelos/plan-mejora.model';
 
 export interface CambioMesCronograma {
@@ -40,7 +44,7 @@ export const COLUMNAS_CRONOGRAMA: ColumnaMes[] = [
 @Component({
   selector: 'app-grilla-cronograma',
   standalone: true,
-  imports: [NgFor, NgIf, SiTieneRolDirective],
+  imports: [NgFor, NgIf, SiTienePermisoDirective],
   templateUrl: './grilla-cronograma.component.html',
   styleUrls: ['./grilla-cronograma.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,8 +62,11 @@ export class GrillaCronogramaComponent {
     actividad.id;
 
   get soloLectura(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return rol !== 'ADMINISTRADOR' && rol !== 'AUDITOR_SST';
+    return !this.autenticacion.tienePermiso(PLANES_MEJORA_EDITAR);
+  }
+
+  get puedeEliminar(): boolean {
+    return this.autenticacion.tienePermiso(PLANES_MEJORA_ELIMINAR);
   }
 
   marcada(actividad: ActividadCronograma, mes: number): boolean {

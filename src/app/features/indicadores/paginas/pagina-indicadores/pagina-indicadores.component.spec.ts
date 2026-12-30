@@ -8,6 +8,7 @@ import type {
   UsuarioAutenticado,
 } from '../../../../nucleo/auth/modelos/usuario-autenticado';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
 import type { RespuestaIndicadores, RespuestaPeriodoIndicador } from '../../modelos';
 import { ServicioIndicadores } from '../../servicios/servicio-indicadores';
@@ -63,12 +64,7 @@ describe('PaginaIndicadoresComponent', () => {
   };
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: 'u1',
-      nombre_completo: 'Ana',
-      correo: 'ana@empresa.com',
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   function completarFormulario(): void {
@@ -103,7 +99,10 @@ describe('PaginaIndicadoresComponent', () => {
         { provide: ServicioIndicadores, useValue: indicadoresApi },
         {
           provide: ServicioAutenticacion,
-          useValue: { usuarioActual: usuario.asReadonly() },
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
         },
       ],
     }).compileComponents();

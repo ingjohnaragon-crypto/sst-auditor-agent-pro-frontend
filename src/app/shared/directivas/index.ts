@@ -1,4 +1,4 @@
 /**
  * Barrel — directivas shared
  */
-export { SiTieneRolDirective } from './si-tiene-rol.directive';
+export { SiTienePermisoDirective } from './si-tiene-permiso.directive';

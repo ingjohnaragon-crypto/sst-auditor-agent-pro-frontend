@@ -14,7 +14,7 @@ import { finalize } from 'rxjs/operators';
 
 import { AlertaComponent, BotonComponent } from '@app/shared';
 
-import { ROLES_ESCRITURA_SST } from '../../../../nucleo/auth/constantes-roles';
+import { INDICADORES_CREAR } from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { mensajeErrorHttp } from '../../../archivos/utilidades/mensaje-error-http';
 import { SelectorEmpresaComponent } from '../../../diagnostico/componentes/selector-empresa/selector-empresa.component';
@@ -85,8 +85,7 @@ export class PaginaIndicadoresComponent implements OnInit, OnDestroy {
   });
 
   get puedeEscribir(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return !!rol && ROLES_ESCRITURA_SST.includes(rol);
+    return this.autenticacion.tienePermiso(INDICADORES_CREAR);
   }
 
   get puedeCapturar(): boolean {

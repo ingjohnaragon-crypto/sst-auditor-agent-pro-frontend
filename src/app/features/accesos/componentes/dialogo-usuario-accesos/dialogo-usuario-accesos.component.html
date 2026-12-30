@@ -1,0 +1,74 @@
+<section
+  class="w-[min(92vw,36rem)] rounded-panel bg-white p-6 shadow-2xl"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="titulo-usuario-accesos"
+>
+  <h2 id="titulo-usuario-accesos" class="text-xl font-black text-slate-900">{{ titulo }}</h2>
+
+  <form class="mt-5 space-y-4" [formGroup]="formulario" (ngSubmit)="guardar()">
+    <label class="flex flex-col gap-2" for="nombre-usuario-accesos">
+      <span class="sst-etiqueta">Nombre completo</span>
+      <input
+        id="nombre-usuario-accesos"
+        class="sst-campo px-4 py-3 text-sm"
+        formControlName="nombre_completo"
+        autocomplete="name"
+      />
+    </label>
+
+    <label class="flex flex-col gap-2" for="correo-usuario-accesos">
+      <span class="sst-etiqueta">Correo</span>
+      <input
+        id="correo-usuario-accesos"
+        class="sst-campo px-4 py-3 text-sm"
+        type="email"
+        formControlName="correo"
+        autocomplete="username"
+      />
+    </label>
+
+    <label class="flex flex-col gap-2" for="contrasena-usuario-accesos">
+      <span class="sst-etiqueta">
+        {{ datos.modo === 'crear' ? 'Contraseña inicial' : 'Nueva contraseña (opcional)' }}
+      </span>
+      <input
+        id="contrasena-usuario-accesos"
+        class="sst-campo px-4 py-3 text-sm"
+        type="password"
+        formControlName="contrasena"
+        autocomplete="new-password"
+      />
+    </label>
+
+    <fieldset class="space-y-2">
+      <legend class="sst-etiqueta">Perfiles</legend>
+      <label
+        *ngFor="let perfil of datos.perfiles"
+        class="flex items-center gap-2 text-sm text-slate-700"
+      >
+        <input
+          type="checkbox"
+          [checked]="estaSeleccionado(perfil.id)"
+          (change)="alternarPerfil(perfil.id, marcadoDesdeEvento($event))"
+        />
+        {{ perfil.nombre }}
+      </label>
+      <app-alerta
+        *ngIf="formulario.controls.perfil_ids.touched && formulario.controls.perfil_ids.invalid"
+        tipo="error"
+        mensaje="Asigna al menos un perfil."
+      />
+    </fieldset>
+
+    <label *ngIf="datos.modo === 'editar'" class="flex items-center gap-2 text-sm text-slate-700">
+      <input type="checkbox" formControlName="activo" />
+      Usuario activo
+    </label>
+
+    <footer class="flex justify-end gap-3 pt-2">
+      <app-boton variante="secundario" (alHacerClic)="cancelar()">Cancelar</app-boton>
+      <app-boton tipo="submit" [deshabilitado]="formulario.invalid">Guardar</app-boton>
+    </footer>
+  </form>
+</section>

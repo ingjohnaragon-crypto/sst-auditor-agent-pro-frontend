@@ -31,7 +31,7 @@
         La autoevaluación se recorre en 4 fases: Planear, Hacer, Verificar y Actuar. No verás los 60
         ítems a la vez.
       </p>
-      <div *appSiTieneRol="rolesEscritura">
+      <div *appSiTienePermiso="'diagnostico.crear'">
         <app-boton
           [deshabilitado]="!empresaId || creando || !!autoevaluacion"
           [cargando]="creando"
@@ -55,6 +55,7 @@
       [calificaciones]="calificaciones"
       [autoevaluacion]="autoevaluacion"
       [puedeEscribir]="puedeEscribir"
+      [puedeFinalizarAccion]="puedeFinalizar"
       [guardandoIds]="guardandoIds"
       [finalizando]="finalizando"
       (alCalificar)="calificar($event)"

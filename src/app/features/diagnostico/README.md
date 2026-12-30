@@ -17,9 +17,9 @@ No se portan Recharts, PDF, chat IA, GTC 45 ni plan de mejora.
 | `/diagnostico/historico` | Histórico por empresa |
 | `/diagnostico/:id` | Detalle; solo lectura si ya tiene `puntaje_total` |
 
-Cualquier autenticado navega. Escritura (`Iniciar`, calificar, `Finalizar`)
-solo `ADMINISTRADOR` y `AUDITOR_SST` vía `*appSiTieneRol`. El backend impone
-`403 ACCESO_DENEGADO`.
+La ruta exige `diagnostico.ver`. `Iniciar` usa `diagnostico.crear`, calificar
+usa `diagnostico.editar` y `Finalizar` usa `diagnostico.finalizar`. Evidencias
+se listan con `evidencias.ver`. El backend impone `403 ACCESO_DENEGADO`.
 
 ## Endpoints
 

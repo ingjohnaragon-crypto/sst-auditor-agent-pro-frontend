@@ -24,12 +24,13 @@ Cada subcomponente vive en su propia carpeta. Todos usan `templateUrl` y
 
 - `ShellComponent`: compone barra lateral, cabecera y `RouterOutlet`.
 - `BarraLateralComponent`: navegación responsive (`w-20 md:w-64`) y estado
-  activo mediante `routerLinkActive`.
-- `CabeceraComponent`: presenta nombre/rol del usuario y ejecuta el cierre de
+  activo mediante `routerLinkActive`. Cada enlace aparece solo con el `ver`
+  de su funcionalidad. El enlace Accesos solo aparece con `accesos.administrar`.
+- `CabeceraComponent`: presenta nombre y perfiles del usuario y ejecuta el cierre de
   sesión mediante `ServicioAutenticacion`.
 
 El shell se protege una sola vez en la ruta padre con `guardAutenticacion`; las
-rutas hijas agregan `guardRoles` únicamente cuando requieren roles específicos.
+rutas hijas agregan `guardPermiso` con el permiso de su funcionalidad.
 
 ## Diseño
 

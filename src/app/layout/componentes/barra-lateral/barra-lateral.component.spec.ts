@@ -1,16 +1,28 @@
-import { NgZone } from "@angular/core";
+import { NgZone, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
 
+import { ServicioAutenticacion } from "../../../nucleo/auth/servicio-autenticacion";
+import type { UsuarioAutenticado } from "../../../nucleo/auth/modelos/usuario-autenticado";
+import { usuarioPrueba } from "../../../nucleo/auth/pruebas/usuario-prueba";
 import { BarraLateralComponent } from "./barra-lateral.component";
 
 describe("BarraLateralComponent", () => {
   let fixture: ComponentFixture<BarraLateralComponent>;
+  const usuario = signal<UsuarioAutenticado | null>(usuarioPrueba("AUDITOR_SST"));
 
   beforeEach(async () => {
+    usuario.set(usuarioPrueba("AUDITOR_SST"));
     await TestBed.configureTestingModule({
       imports: [BarraLateralComponent],
       providers: [
+        {
+          provide: ServicioAutenticacion,
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
+        },
         provideRouter([
           { path: "dashboard", children: [] },
           { path: "matriz-riesgos", children: [] },
@@ -19,6 +31,7 @@ describe("BarraLateralComponent", () => {
           { path: "documentos", children: [] },
           { path: "indicadores", children: [] },
           { path: "consulta-normativa", children: [] },
+          { path: "accesos", children: [] },
         ]),
       ],
     }).compileComponents();
@@ -111,5 +124,31 @@ describe("BarraLateralComponent", () => {
 
     expect(consulta?.getAttribute("href")).toBe("/consulta-normativa");
     expect(consulta?.textContent).toContain("Consulta");
+  });
+
+  it("should ocultar accesos sin accesos.administrar", () => {
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('a[aria-label="Accesos"]')
+    ).toBeNull();
+  });
+
+  it("should mostrar accesos con accesos.administrar", () => {
+    usuario.set(usuarioPrueba("AUDITOR_SST", ["inicio.ver", "accesos.administrar"]));
+    fixture.detectChanges();
+
+    const accesos = (fixture.nativeElement as HTMLElement).querySelector('a[aria-label="Accesos"]');
+    expect(accesos?.getAttribute("href")).toBe("/accesos");
+  });
+
+  it("should ocultar diagnostico sin diagnostico.ver", () => {
+    usuario.set(usuarioPrueba("CONSULTA", ["inicio.ver"]));
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('a[aria-label="Diagnóstico"]')
+    ).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('a[aria-label="Inicio"]')
+    ).toBeTruthy();
   });
 });

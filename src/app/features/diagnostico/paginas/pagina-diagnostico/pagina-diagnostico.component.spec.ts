@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import type { RolUsuario, UsuarioAutenticado } from '../../../../nucleo/auth/modelos/usuario-autenticado';
 import type { Autoevaluacion, Empresa, EstandarMinimo } from '../../modelos';
 import { ServicioAutoevaluaciones } from '../../servicios/servicio-autoevaluaciones';
@@ -44,12 +45,7 @@ describe('PaginaDiagnosticoComponent', () => {
   };
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: 'usuario-1',
-      nombre_completo: 'Ana Auditora',
-      correo: 'ana@empresa.com',
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   async function crearComponente(): Promise<void> {
@@ -58,7 +54,13 @@ describe('PaginaDiagnosticoComponent', () => {
       imports: [PaginaDiagnosticoComponent],
       providers: [
         provideRouter([]),
-        { provide: ServicioAutenticacion, useValue: { usuarioActual: usuario.asReadonly() } },
+        {
+          provide: ServicioAutenticacion,
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
+        },
         { provide: ServicioEmpresas, useValue: { listar: listarEmpresas } },
         { provide: ServicioEstandaresMinimos, useValue: { listar: listarEstandares } },
         {
@@ -201,5 +203,13 @@ describe('PaginaDiagnosticoComponent', () => {
       observaciones: 'nota',
     });
     fixture.componentInstance.ngOnDestroy();
+  });
+
+  it('should no finalizar sin diagnostico.finalizar', async () => {
+    establecerUsuario('CONSULTA');
+    await crearComponente();
+    fixture.componentInstance.autoevaluacion = autoevaluacion;
+    fixture.componentInstance.finalizar();
+    expect(finalizar).not.toHaveBeenCalled();
   });
 });

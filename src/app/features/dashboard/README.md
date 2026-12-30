@@ -26,7 +26,7 @@ features/dashboard/
 
 ## Alcance (SP-242)
 
-- Saludo con `nombre_completo` / `rol` desde `ServicioAutenticacion`.
+- Saludo con `nombre_completo` y nombres de `perfiles` desde `ServicioAutenticacion`.
 - CTAs de producto: modal onboarding (`ServicioModal`), actualizar resumen
   (`ServicioLoader`), autoevaluación (RBAC, navega a `/diagnostico`).
 - `Alerta` informativa + éxito tras refrescar.
@@ -70,8 +70,8 @@ Referencia visual: mockup
 [sst-audit-pro-mckp](https://github.com/ingjohnaragon-crypto/sst-audit-pro-mckp)
 (shell + DashboardView). Tokens `--sst-*`, Tailwind, Inter.
 
-## Roles
+## Permisos
 
-Todos los autenticados ven Inicio. CTAs de escritura
-(`Nueva autoevaluación`, área auditoría) solo `ADMINISTRADOR` /
-`AUDITOR_SST` vía `*appSiTieneRol`.
+La ruta exige `inicio.ver`. `Nueva autoevaluación` requiere `diagnostico.crear`.
+El reporte ejecutivo requiere `inicio.descargar`. Autoevaluaciones y PHVA solo
+se cargan con `diagnostico.ver`.

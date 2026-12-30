@@ -12,9 +12,9 @@ import { ServicioAutenticacion } from '../../../nucleo/auth/servicio-autenticaci
 export class CabeceraComponent {
   readonly autenticacion = inject(ServicioAutenticacion);
 
-  readonly nombreRol = computed(() => {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return rol ? rol.replace('_', ' ') : 'Sin rol';
+  readonly nombrePerfiles = computed(() => {
+    this.autenticacion.usuarioActual();
+    return this.autenticacion.nombresPerfiles();
   });
 
   cerrarSesion(): void {

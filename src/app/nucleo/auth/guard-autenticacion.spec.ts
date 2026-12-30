@@ -5,17 +5,13 @@ import { Observable, Subject, firstValueFrom, isObservable, of } from 'rxjs';
 import { guardAutenticacion } from './guard-autenticacion';
 import { ServicioAutenticacion } from './servicio-autenticacion';
 import type { UsuarioAutenticado } from './modelos/usuario-autenticado';
+import { usuarioPrueba } from './pruebas/usuario-prueba';
 
 describe('guardAutenticacion', () => {
   let estaAutenticado: jest.Mock;
   let esperarHidratacion: jest.Mock;
 
-  const usuario: UsuarioAutenticado = {
-    id: '1',
-    nombre_completo: 'Ana',
-    correo: 'ana@empresa.com',
-    rol: 'AUDITOR_SST',
-  };
+  const usuario: UsuarioAutenticado = usuarioPrueba('AUDITOR_SST');
 
   beforeEach(() => {
     estaAutenticado = jest.fn();
@@ -32,7 +28,7 @@ describe('guardAutenticacion', () => {
     });
   });
 
-  function ejecutar(url = '/ejemplo-sensible') {
+  function ejecutar(url = '/diagnostico') {
     const route = {} as ActivatedRouteSnapshot;
     const state = { url } as RouterStateSnapshot;
     return TestBed.runInInjectionContext(() => guardAutenticacion(route, state));
@@ -69,9 +65,9 @@ describe('guardAutenticacion', () => {
     esperarHidratacion.mockReturnValue(of(null));
     const router = TestBed.inject(Router);
 
-    await expect(resolver(ejecutar('/ejemplo-sensible'))).resolves.toEqual(
+    await expect(resolver(ejecutar('/diagnostico'))).resolves.toEqual(
       router.createUrlTree(['/login'], {
-        queryParams: { returnUrl: '/ejemplo-sensible' },
+        queryParams: { returnUrl: '/diagnostico' },
       }),
     );
   });
@@ -80,9 +76,9 @@ describe('guardAutenticacion', () => {
     estaAutenticado.mockReturnValue(false);
     const router = TestBed.inject(Router);
 
-    expect(ejecutar('/ejemplo-sensible')).toEqual(
+    expect(ejecutar('/diagnostico')).toEqual(
       router.createUrlTree(['/login'], {
-        queryParams: { returnUrl: '/ejemplo-sensible' },
+        queryParams: { returnUrl: '/diagnostico' },
       }),
     );
     expect(esperarHidratacion).not.toHaveBeenCalled();

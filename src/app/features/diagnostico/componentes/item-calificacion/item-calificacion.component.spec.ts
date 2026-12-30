@@ -2,6 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import type { EstandarMinimo } from '../../modelos';
 import { ItemCalificacionComponent } from './item-calificacion.component';
+import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { ServicioEvidencias } from '../../servicios/servicio-evidencias';
+import { of } from 'rxjs';
 
 const estandar: EstandarMinimo = {
   id: 'est-1',
@@ -17,6 +20,20 @@ describe('ItemCalificacionComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ItemCalificacionComponent],
+      providers: [
+        {
+          provide: ServicioAutenticacion,
+          useValue: { tienePermiso: () => true, usuarioActual: () => null },
+        },
+        {
+          provide: ServicioEvidencias,
+          useValue: {
+            listarPorCalificacion: () => of([]),
+            subirArchivo: () => of(null),
+            obtenerEnlaceDescarga: () => of({ url: '/x', expira_en_segundos: 1 }),
+          },
+        },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(ItemCalificacionComponent);
     fixture.componentInstance.estandar = estandar;

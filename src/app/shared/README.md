@@ -22,16 +22,16 @@ shared/
 
 ## Directivas
 
-### `*appSiTieneRol`
+### `*appSiTienePermiso`
 
-Muestra el contenido si el usuario autenticado tiene **alguno** de los roles indicados.
+Muestra el contenido si la sesión tiene el código de permiso indicado.
 Es control de UX — la autorización real la impone el backend.
 
 ```html
-<button *appSiTieneRol="['AUDITOR_SST', 'ADMINISTRADOR']">Auditoría</button>
+<button *appSiTienePermiso="'diagnostico.crear'">Nueva autoevaluación</button>
 ```
 
-Archivo: `shared/directivas/si-tiene-rol.directive.ts`
+Archivo: `shared/directivas/si-tiene-permiso.directive.ts`
 
 ## Componentes
 

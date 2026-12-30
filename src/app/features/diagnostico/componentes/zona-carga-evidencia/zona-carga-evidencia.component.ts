@@ -9,9 +9,13 @@ import {
   inject,
 } from '@angular/core';
 
-import { SiTieneRolDirective } from '../../../../shared/directivas/si-tiene-rol.directive';
-import { ROLES_ESCRITURA_DIAGNOSTICO } from '../../../../nucleo/auth/constantes-roles';
-import type { RolUsuario } from '../../../../nucleo/auth/modelos/usuario-autenticado';
+import {
+  EVIDENCIAS_CREAR,
+  EVIDENCIAS_DESCARGAR,
+  EVIDENCIAS_VER,
+} from '../../../../nucleo/auth/constantes-permisos';
+import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { SiTienePermisoDirective } from '../../../../shared/directivas/si-tiene-permiso.directive';
 import type { Evidencia } from '../../modelos';
 import { ServicioEvidencias } from '../../servicios/servicio-evidencias';
 import { mensajeErrorHttp } from '../../utilidades/mensaje-error-http';
@@ -21,7 +25,7 @@ import { VisorEvidenciaComponent } from '../visor-evidencia/visor-evidencia.comp
 @Component({
   selector: 'app-zona-carga-evidencia',
   standalone: true,
-  imports: [NgIf, NgFor, SiTieneRolDirective, VisorEvidenciaComponent],
+  imports: [NgIf, NgFor, SiTienePermisoDirective, VisorEvidenciaComponent],
   templateUrl: './zona-carga-evidencia.component.html',
   styleUrls: ['./zona-carga-evidencia.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +34,6 @@ export class ZonaCargaEvidenciaComponent implements OnChanges {
   @Input({ required: true }) calificacionId!: string;
   @Input() readonly = false;
 
-  readonly rolesEscritura: RolUsuario[] = [...ROLES_ESCRITURA_DIAGNOSTICO];
   evidencias: Evidencia[] = [];
   arrastrando = false;
   subiendo = false;
@@ -38,7 +41,20 @@ export class ZonaCargaEvidenciaComponent implements OnChanges {
   evidenciaEnVisor: Evidencia | null = null;
 
   private readonly servicio = inject(ServicioEvidencias);
+  private readonly autenticacion = inject(ServicioAutenticacion);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  get puedeVer(): boolean {
+    return this.autenticacion.tienePermiso(EVIDENCIAS_VER);
+  }
+
+  get puedeCrear(): boolean {
+    return this.autenticacion.tienePermiso(EVIDENCIAS_CREAR);
+  }
+
+  get puedeDescargar(): boolean {
+    return this.autenticacion.tienePermiso(EVIDENCIAS_DESCARGAR);
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['calificacionId'] && this.calificacionId) {
@@ -80,7 +96,7 @@ export class ZonaCargaEvidenciaComponent implements OnChanges {
   }
 
   abrir(evidencia: Evidencia): void {
-    if (!evidencia.activo) {
+    if (!evidencia.activo || !this.puedeDescargar) {
       return;
     }
     this.evidenciaEnVisor = null;
@@ -94,7 +110,7 @@ export class ZonaCargaEvidenciaComponent implements OnChanges {
   }
 
   private intentarSubir(archivo: File): void {
-    if (this.readonly || this.subiendo) {
+    if (this.readonly || this.subiendo || !this.puedeCrear) {
       return;
     }
     const mensaje = validarArchivoEvidencia(archivo);
@@ -120,6 +136,11 @@ export class ZonaCargaEvidenciaComponent implements OnChanges {
   }
 
   private cargarLista(): void {
+    if (!this.puedeVer) {
+      this.evidencias = [];
+      this.cdr.markForCheck();
+      return;
+    }
     this.servicio.listarPorCalificacion(this.calificacionId).subscribe({
       next: (lista) => {
         this.evidencias = lista.filter((item) => item.activo);

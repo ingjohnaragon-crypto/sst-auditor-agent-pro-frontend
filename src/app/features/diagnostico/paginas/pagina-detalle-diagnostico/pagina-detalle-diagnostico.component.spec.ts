@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import type { UsuarioAutenticado } from '../../../../nucleo/auth/modelos/usuario-autenticado';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import * as formatoArchivo from '../../../archivos/utilidades/formato-archivo';
 import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import type { Autoevaluacion, EstandarMinimo } from '../../modelos';
@@ -16,12 +17,7 @@ import { ServicioEstandaresMinimos } from '../../servicios/servicio-estandares-m
 import { PaginaDetalleDiagnosticoComponent } from './pagina-detalle-diagnostico.component';
 
 describe('PaginaDetalleDiagnosticoComponent', () => {
-  const usuario = signal<UsuarioAutenticado | null>({
-    id: 'u-1',
-    nombre_completo: 'Ana',
-    correo: 'ana@empresa.com',
-    rol: 'AUDITOR_SST',
-  });
+  const usuario = signal<UsuarioAutenticado | null>(usuarioPrueba('AUDITOR_SST'));
   const estandares: EstandarMinimo[] = [
     {
       id: 'est-1',
@@ -67,7 +63,13 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
       imports: [PaginaDetalleDiagnosticoComponent],
       providers: [
         provideRouter([]),
-        { provide: ServicioAutenticacion, useValue: { usuarioActual: usuario.asReadonly() } },
+        {
+          provide: ServicioAutenticacion,
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -188,6 +190,13 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
     fixture.componentInstance.descargarEvaluacionInicial();
     expect(fixture.componentInstance.mensajeErrorDescarga).toContain('permiso');
     expect(fixture.componentInstance.mensajeError).toBe('');
+  });
+
+  it('should no finalizar sin diagnostico.finalizar', async () => {
+    usuario.set(usuarioPrueba('CONSULTA'));
+    const fixture = await crearComponente(borrador);
+    fixture.componentInstance.finalizar();
+    expect(finalizar).not.toHaveBeenCalled();
   });
 
   it('should no descargar evaluación inicial si aún no está finalizada', async () => {

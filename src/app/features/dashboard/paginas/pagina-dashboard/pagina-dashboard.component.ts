@@ -25,8 +25,13 @@ import {
   TablaComponent,
 } from '@app/shared';
 
+import {
+  DIAGNOSTICO_VER,
+  INICIO_DESCARGAR,
+  PLANES_MEJORA_VER,
+} from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
-import { SiTieneRolDirective } from '../../../../shared/directivas/si-tiene-rol.directive';
+import { SiTienePermisoDirective } from '../../../../shared/directivas/si-tiene-permiso.directive';
 import { dispararDescargaBlob } from '../../../archivos/utilidades/formato-archivo';
 import { mensajeErrorHttp as mensajeErrorDescarga } from '../../../archivos/utilidades/mensaje-error-http';
 import { PanelCumplimientoPhvaComponent } from '../../../diagnostico/componentes/panel-cumplimiento-phva/panel-cumplimiento-phva.component';
@@ -59,7 +64,7 @@ import { ServicioResumenHome } from '../../servicios/servicio-resumen-home';
     NgFor,
     NgTemplateOutlet,
     FormsModule,
-    SiTieneRolDirective,
+    SiTienePermisoDirective,
     TarjetaResumenComponent,
     BarrasDistribucionRiesgosComponent,
     BotonComponent,
@@ -118,6 +123,22 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
   private reintentoSelector: 'empresas' | 'historico' = 'empresas';
 
   readonly trackEmpresa = (_indice: number, empresa: Empresa): string => empresa.id;
+
+  get nombresPerfiles(): string {
+    return this.autenticacion.nombresPerfiles();
+  }
+
+  get puedeVerDiagnostico(): boolean {
+    return this.autenticacion.tienePermiso(DIAGNOSTICO_VER);
+  }
+
+  get puedeVerPlanes(): boolean {
+    return this.autenticacion.tienePermiso(PLANES_MEJORA_VER);
+  }
+
+  get puedeDescargarReporte(): boolean {
+    return this.autenticacion.tienePermiso(INICIO_DESCARGAR);
+  }
 
   get mensajeIrrenunciables(): string {
     return this.irrenunciablesIncumplidos
@@ -267,7 +288,7 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
   }
 
   descargarReporteEjecutivo(): void {
-    if (!this.empresaSeleccionadaId || this.descargandoReporteEjecutivo) {
+    if (!this.puedeDescargarReporte || !this.empresaSeleccionadaId || this.descargandoReporteEjecutivo) {
       return;
     }
     this.descargandoReporteEjecutivo = true;
@@ -313,18 +334,20 @@ export class PaginaDashboardComponent implements OnInit, OnDestroy {
     }
 
     this.reintentoSelector = 'historico';
-    this.suscripcionHistorico = this.autoevaluacionesApi.listarPorEmpresa(empresaId).subscribe({
-      next: (items) => {
-        this.autoevaluacionId = seleccionarAutoevaluacionMasReciente(items)?.id ?? null;
-        this.cdr.markForCheck();
-      },
-      error: (error: unknown) => {
-        this.autoevaluacionId = null;
-        this.mensajeErrorSelector = mensajeErrorHttp(error);
-        this.cdr.markForCheck();
-      },
-    });
-    this.suscripciones.add(this.suscripcionHistorico);
+    if (this.puedeVerDiagnostico) {
+      this.suscripcionHistorico = this.autoevaluacionesApi.listarPorEmpresa(empresaId).subscribe({
+        next: (items) => {
+          this.autoevaluacionId = seleccionarAutoevaluacionMasReciente(items)?.id ?? null;
+          this.cdr.markForCheck();
+        },
+        error: (error: unknown) => {
+          this.autoevaluacionId = null;
+          this.mensajeErrorSelector = mensajeErrorHttp(error);
+          this.cdr.markForCheck();
+        },
+      });
+      this.suscripciones.add(this.suscripcionHistorico);
+    }
     this.suscripcionResumen = this.resumenEjecutivo.obtener(empresaId).subscribe({
       next: (resumen) => {
         if (resumen.empresa_id !== this.empresaSeleccionadaId) {

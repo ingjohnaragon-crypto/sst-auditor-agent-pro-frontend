@@ -10,6 +10,7 @@ import type {
   RolUsuario,
   UsuarioAutenticado,
 } from "../../../../nucleo/auth/modelos/usuario-autenticado";
+import { usuarioPrueba } from "../../../../nucleo/auth/pruebas/usuario-prueba";
 import type { RespuestaMatrizRiesgos } from "../../modelos";
 import { ServicioEmpresasMatriz } from "../../servicios/servicio-empresas-matriz";
 import { ServicioMatrizRiesgos } from "../../servicios/servicio-matriz-riesgos";
@@ -88,12 +89,7 @@ describe("PaginaMatrizRiesgosComponent", () => {
   };
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: "usuario-1",
-      nombre_completo: "Ana Auditora",
-      correo: "ana@empresa.com",
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   async function crearComponente(rol: RolUsuario = "AUDITOR_SST"): Promise<void> {
@@ -109,7 +105,10 @@ describe("PaginaMatrizRiesgosComponent", () => {
         { provide: ServicioMatrizRiesgos, useValue: matrizApi },
         {
           provide: ServicioAutenticacion,
-          useValue: { usuarioActual: usuario.asReadonly() },
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
         },
         { provide: ServicioModal, useValue: modalApi },
       ],
@@ -153,7 +152,7 @@ describe("PaginaMatrizRiesgosComponent", () => {
 
     const texto = (fixture.nativeElement as HTMLElement).textContent ?? "";
     expect(fixture.componentInstance.puedeEscribir).toBe(false);
-    expect(texto).toContain("Tu rol es de consulta");
+    expect(texto).toContain("Tu perfil es de consulta");
     expect(texto).not.toContain("+ Agregar proceso");
     expect(texto).not.toContain("Editar proceso");
     expect(texto).not.toContain("+ Control");
@@ -213,11 +212,24 @@ describe("PaginaMatrizRiesgosComponent", () => {
     expect(fixture.componentInstance.matriz?.empresa_id).toBe("empresa-b");
   });
 
-  it("should reconocer los roles de escritura", async () => {
+  it("should reconocer los permisos de escritura", async () => {
     await crearComponente("ADMINISTRADOR");
     expect(fixture.componentInstance.puedeEscribir).toBe(true);
     establecerUsuario("CONSULTA");
     expect(fixture.componentInstance.puedeEscribir).toBe(false);
+  });
+
+  it("should permitir editar y ocultar crear y eliminar", async () => {
+    await crearComponente();
+    usuario.set(usuarioPrueba("AUDITOR_SST", ["matriz_riesgos.ver", "matriz_riesgos.editar"]));
+    fixture.detectChanges();
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? "";
+    expect(fixture.componentInstance.puedeEditar).toBe(true);
+    expect(fixture.componentInstance.puedeCrear).toBe(false);
+    expect(fixture.componentInstance.puedeEliminar).toBe(false);
+    expect(texto).toContain("Editar proceso");
+    expect(texto).not.toContain("+ Agregar proceso");
+    expect(texto).not.toContain("Eliminar proceso");
   });
 
   it("should ejecutar altas y ediciones desde los formularios", async () => {

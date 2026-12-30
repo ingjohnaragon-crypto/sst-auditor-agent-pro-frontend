@@ -12,8 +12,13 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 
+import {
+  PLANES_MEJORA_CREAR,
+  PLANES_MEJORA_EDITAR,
+  PLANES_MEJORA_ELIMINAR,
+} from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
-import { SiTieneRolDirective } from '../../../../shared/directivas/si-tiene-rol.directive';
+import { SiTienePermisoDirective } from '../../../../shared/directivas/si-tiene-permiso.directive';
 import { ServicioAutoevaluaciones } from '../../../diagnostico/servicios/servicio-autoevaluaciones';
 import { mensajeErrorHttp } from '../../../diagnostico/utilidades/mensaje-error-http';
 import {
@@ -32,7 +37,7 @@ interface EdicionActividad {
 @Component({
   selector: 'app-pagina-plan-mejora',
   standalone: true,
-  imports: [NgIf, NgFor, FormsModule, SiTieneRolDirective, GrillaCronogramaComponent],
+  imports: [NgIf, NgFor, FormsModule, SiTienePermisoDirective, GrillaCronogramaComponent],
   templateUrl: './pagina-plan-mejora.component.html',
   styleUrls: ['./pagina-plan-mejora.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,14 +81,21 @@ export class PaginaPlanMejoraComponent implements OnInit, OnDestroy {
     this.suscripciones.unsubscribe();
   }
 
-  get puedeEscribir(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return rol === 'ADMINISTRADOR' || rol === 'AUDITOR_SST';
+  get puedeEditar(): boolean {
+    return this.autenticacion.tienePermiso(PLANES_MEJORA_EDITAR);
+  }
+
+  get puedeCrear(): boolean {
+    return this.autenticacion.tienePermiso(PLANES_MEJORA_CREAR);
+  }
+
+  get puedeEliminar(): boolean {
+    return this.autenticacion.tienePermiso(PLANES_MEJORA_ELIMINAR);
   }
 
   guardar(actividad: ActividadCronograma): void {
     const edicion = this.edicion[actividad.id];
-    if (!this.plan || !edicion) {
+    if (!this.plan || !edicion || !this.puedeEditar) {
       return;
     }
     this.mensajeError = '';
@@ -109,7 +121,7 @@ export class PaginaPlanMejoraComponent implements OnInit, OnDestroy {
   }
 
   agregar(): void {
-    if (!this.plan) {
+    if (!this.plan || !this.puedeCrear) {
       return;
     }
     this.mensajeError = '';
@@ -141,7 +153,7 @@ export class PaginaPlanMejoraComponent implements OnInit, OnDestroy {
   }
 
   cambiarMes(cambio: CambioMesCronograma): void {
-    if (!this.plan) {
+    if (!this.plan || !this.puedeEditar) {
       return;
     }
     const { actividad, mes } = cambio;
@@ -171,7 +183,7 @@ export class PaginaPlanMejoraComponent implements OnInit, OnDestroy {
   }
 
   quitar(actividadId: string): void {
-    if (!this.plan || !this.autoevaluacionId) {
+    if (!this.plan || !this.autoevaluacionId || !this.puedeEliminar) {
       return;
     }
     const planId = this.plan.id;

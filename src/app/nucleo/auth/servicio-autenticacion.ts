@@ -65,6 +65,18 @@ export class ServicioAutenticacion {
     return this.almacen.obtenerTokenAcceso() !== null;
   }
 
+  tienePermiso(codigo: string): boolean {
+    return this.usuario()?.permisos?.includes(codigo) ?? false;
+  }
+
+  nombresPerfiles(): string {
+    const perfiles = this.usuario()?.perfiles ?? [];
+    if (perfiles.length === 0) {
+      return 'Sin perfil';
+    }
+    return perfiles.map((perfil) => perfil.nombre).join(', ');
+  }
+
   iniciarSesion(credenciales: CredencialesLogin): Observable<UsuarioAutenticado> {
     return this.http.post<RespuestaTokens>(`${this.baseUrl}/auth/login`, credenciales).pipe(
       tap((tokens) => {
