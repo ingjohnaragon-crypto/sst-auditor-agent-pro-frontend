@@ -30,11 +30,27 @@
         Descargar evaluación inicial
       </app-boton>
     </div>
+    <section
+      *ngIf="autoevaluacion.detalle_vigencias?.length"
+      class="mb-6 rounded-2xl border border-slate-100 bg-slate-50 p-4"
+      aria-label="Vigencia de cálculo"
+    >
+      <h2 class="text-sm font-black text-slate-900">Vigencia de cálculo</h2>
+      <ul class="mt-2 space-y-1 text-sm text-slate-600">
+        <li *ngFor="let vigencia of autoevaluacion.detalle_vigencias">
+          {{ vigencia.codigo }}:
+          {{ vigencia.vigencia_desde }}
+          —
+          {{ vigencia.vigencia_hasta || 'abierta' }}
+        </li>
+      </ul>
+    </section>
     <app-panel-cumplimiento-phva
       class="mb-8 block"
       [autoevaluacionId]="autoevaluacion.id"
       [recarga]="firmaCalificaciones"
       variante="claro"
+      (alCargarCumplimiento)="actualizarUmbral($event)"
     />
     <app-panel-matriz-diagnostico
       [estandares]="estandares"
@@ -44,6 +60,7 @@
       [puedeFinalizarAccion]="puedeFinalizar"
       [guardandoIds]="guardandoIds"
       [finalizando]="finalizando"
+      [umbralPlanMejora]="umbralPlanMejora"
       (alCalificar)="calificar($event)"
       (alCambiarObservaciones)="cambiarObservaciones($event)"
       (alFinalizar)="finalizar()"

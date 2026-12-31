@@ -1,0 +1,21 @@
+<section
+  class="w-[min(92vw,32rem)] rounded-panel bg-white p-6 shadow-2xl"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="titulo-confirmacion-publicacion"
+>
+  <h2 id="titulo-confirmacion-publicacion" class="text-xl font-black text-slate-900">
+    Publicar {{ datos.codigo }}
+  </h2>
+  <div class="mt-4 space-y-3">
+    <app-alerta
+      tipo="advertencia"
+      [mensaje]="'La vigencia nueva empieza el ' + datos.vigenciaDesde + '. Las evaluaciones ya cerradas no se recalculan.'"
+    />
+    <app-resumen-impacto-vigencia [impacto]="datos.impacto" />
+  </div>
+  <footer class="mt-6 flex justify-end gap-3">
+    <app-boton variante="secundario" (alHacerClic)="responder(false)">Cancelar</app-boton>
+    <app-boton (alHacerClic)="responder(true)">Confirmar publicación</app-boton>
+  </footer>
+</section>

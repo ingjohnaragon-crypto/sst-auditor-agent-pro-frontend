@@ -1,4 +1,4 @@
-import { NgIf } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -24,7 +24,13 @@ import { mensajeErrorHttp as mensajeErrorDescarga } from '../../../archivos/util
 import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
 import { PanelMatrizDiagnosticoComponent } from '../../componentes/panel-matriz-diagnostico/panel-matriz-diagnostico.component';
 import { PanelCumplimientoPhvaComponent } from '../../componentes/panel-cumplimiento-phva/panel-cumplimiento-phva.component';
-import type { Autoevaluacion, CalificacionEstandar, EstandarMinimo, ResultadoCalificacion } from '../../modelos';
+import type {
+  Autoevaluacion,
+  CalificacionEstandar,
+  EstandarMinimo,
+  RespuestaCumplimientoPhva,
+  ResultadoCalificacion,
+} from '../../modelos';
 import { ServicioAutoevaluaciones } from '../../servicios/servicio-autoevaluaciones';
 import { ServicioEscrituraAutoevaluacion } from '../../servicios/servicio-escritura-autoevaluacion';
 import { ServicioEstandaresMinimos } from '../../servicios/servicio-estandares-minimos';
@@ -35,6 +41,7 @@ import { mensajeErrorHttp } from '../../utilidades/mensaje-error-http';
   selector: 'app-pagina-detalle-diagnostico',
   standalone: true,
   imports: [
+    NgFor,
     NgIf,
     RouterLink,
     AlertaComponent,
@@ -61,6 +68,7 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
   soloLecturaQuery = false;
   descargandoEvaluacion = false;
   mensajeErrorDescarga = '';
+  umbralPlanMejora: string | null = null;
   private mensajeCarga = '';
 
   get autoevaluacion(): Autoevaluacion | null {
@@ -100,6 +108,11 @@ export class PaginaDetalleDiagnosticoComponent implements OnInit, OnDestroy {
 
   get firmaCalificaciones(): string {
     return construirFirmaCalificaciones(this.calificaciones);
+  }
+
+  actualizarUmbral(cumplimiento: RespuestaCumplimientoPhva | null): void {
+    this.umbralPlanMejora = cumplimiento?.umbral_plan_mejora ?? null;
+    this.cdr.markForCheck();
   }
 
   get puedeDescargarEvaluacion(): boolean {

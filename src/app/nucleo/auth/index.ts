@@ -14,6 +14,8 @@ export {
   INDICADORES_VER,
   INICIO_VER,
   MATRIZ_RIESGOS_VER,
+  PARAMETRICAS_PUBLICAR,
+  PARAMETRICAS_VER,
   PLANES_MEJORA_VER,
 } from './constantes-permisos';
 export { resolverUrlRetorno } from './resolver-url-retorno';

@@ -10,9 +10,9 @@ export type ClasificacionPeligro =
 export type TipoControl = "ELIMINACION" | "SUSTITUCION" | "INGENIERIA" | "ADMINISTRATIVO" | "EPP";
 
 export type InterpretacionNR = "I" | "II" | "III" | "IV";
-export type NivelDeficiencia = 10 | 6 | 2 | 0;
-export type NivelExposicion = 4 | 3 | 2 | 1;
-export type NivelConsecuencia = 100 | 60 | 25 | 10;
+export type NivelDeficiencia = number;
+export type NivelExposicion = number;
+export type NivelConsecuencia = number;
 
 export type AceptabilidadRiesgo =
   "NO_ACEPTABLE" | "ACEPTABLE_CON_CONTROL" | "MEJORABLE" | "ACEPTABLE";
@@ -59,6 +59,13 @@ export interface SolicitudPeligro {
 
 export type SolicitudActualizarPeligro = Partial<SolicitudPeligro>;
 
+export interface VigenciaCongelada {
+  codigo: string;
+  vigencia_id: string;
+  vigencia_desde: string;
+  vigencia_hasta: string | null;
+}
+
 export interface EvaluacionRiesgo {
   id: string;
   peligro_id: string;
@@ -69,6 +76,8 @@ export interface EvaluacionRiesgo {
   nivel_riesgo: number;
   interpretacion_nr: InterpretacionNR;
   aceptabilidad: AceptabilidadRiesgo;
+  vigencias_gtc45?: Record<string, string>;
+  detalle_vigencias?: VigenciaCongelada[];
   fecha_creacion: string;
   fecha_actualizacion: string;
 }

@@ -233,6 +233,18 @@
                 <p class="mt-3 text-center text-xs font-black uppercase tracking-wide">
                   {{ etiquetaAceptabilidad(evaluacion.aceptabilidad) }}
                 </p>
+                <ul
+                  *ngIf="evaluacion.detalle_vigencias?.length"
+                  class="mt-3 space-y-1 text-center text-xs text-slate-600"
+                  aria-label="Vigencia de cálculo"
+                >
+                  <li *ngFor="let vigencia of evaluacion.detalle_vigencias">
+                    {{ vigencia.codigo }}:
+                    {{ vigencia.vigencia_desde }}
+                    —
+                    {{ vigencia.vigencia_hasta || "abierta" }}
+                  </li>
+                </ul>
               </div>
               <ng-template #sinEvaluacion>
                 <p class="mt-4 text-sm">

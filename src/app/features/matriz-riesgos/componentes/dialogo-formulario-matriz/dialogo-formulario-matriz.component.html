@@ -82,8 +82,14 @@
     <ng-container *ngIf="datos.tipo === 'evaluacion'">
       <app-alerta
         tipo="informativa"
-        mensaje="Vista previa local GTC 45. Al guardar, el backend confirma NP, NR, interpretación y aceptabilidad."
+        mensaje="Vista previa local GTC 45 con las escalas vigentes. Al guardar, el backend confirma NP, NR, interpretación y aceptabilidad."
       />
+      <app-alerta
+        *ngIf="mensajeErrorEscalas"
+        tipo="error"
+        [mensaje]="mensajeErrorEscalas"
+      />
+      <p *ngIf="cargandoEscalas" class="text-sm text-slate-500">Cargando escalas GTC 45…</p>
       <div *ngIf="puedePedirSugerencia" class="flex flex-wrap items-center gap-3">
         <app-boton
           tipo="button"

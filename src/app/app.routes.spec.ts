@@ -10,6 +10,7 @@ import {
   MATRIZ_RIESGOS_VER,
   PLANES_MEJORA_VER,
   ACCESOS_ADMINISTRAR,
+  PARAMETRICAS_VER,
 } from './nucleo/auth/constantes-permisos';
 
 describe('rutasApp', () => {
@@ -89,6 +90,20 @@ describe('rutasApp', () => {
     expect(shell?.children?.find((r) => r.path === 'documentos')?.data?.['permiso']).toBe(
       DOCUMENTOS_VER
     );
+  });
+
+  it('should proteger parametricas con parametricas.ver', () => {
+    const shell = rutasApp.find((r) => r.path === '');
+    const parametricas = shell?.children?.find((r) => r.path === 'parametricas');
+    const wildcardIndex = shell?.children?.findIndex((r) => r.path === '**') ?? -1;
+    const parametricasIndex = shell?.children?.findIndex((r) => r.path === 'parametricas') ?? -1;
+
+    expect(parametricas?.data?.['permiso']).toBe(PARAMETRICAS_VER);
+    expect(parametricas?.canActivate).toEqual([guardPermiso]);
+    expect(parametricas?.children?.[0]?.loadComponent).toBeDefined();
+    expect(parametricas?.children?.[1]?.path).toBe(':codigo');
+    expect(parametricasIndex).toBeGreaterThanOrEqual(0);
+    expect(parametricasIndex).toBeLessThan(wildcardIndex);
   });
 
   it('should proteger accesos con accesos.administrar', () => {

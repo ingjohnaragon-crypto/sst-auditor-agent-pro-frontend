@@ -38,6 +38,9 @@ export const INDICADORES_CREAR = 'indicadores.crear';
 
 export const CONSULTA_NORMATIVA_VER = 'consulta_normativa.ver';
 
+export const PARAMETRICAS_VER = 'parametricas.ver';
+export const PARAMETRICAS_PUBLICAR = 'parametricas.publicar';
+
 export const ACCESOS_ADMINISTRAR = 'accesos.administrar';
 
 export interface EnlaceMenu {
@@ -64,6 +67,12 @@ export const ENLACES_MENU: readonly EnlaceMenu[] = [
     etiqueta: 'Consulta',
     aria: 'Consulta normativa',
     permiso: CONSULTA_NORMATIVA_VER,
+  },
+  {
+    ruta: '/parametricas',
+    etiqueta: 'Paramétricas',
+    aria: 'Paramétricas',
+    permiso: PARAMETRICAS_VER,
   },
   {
     ruta: '/accesos',

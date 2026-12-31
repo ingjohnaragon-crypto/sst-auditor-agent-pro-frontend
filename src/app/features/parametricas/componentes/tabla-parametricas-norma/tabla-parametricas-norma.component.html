@@ -1,0 +1,43 @@
+<section class="space-y-3">
+  <h2 class="text-lg font-black text-slate-900">{{ norma }}</h2>
+  <div
+    *ngIf="parametros.length === 0 && !cargando"
+    class="rounded-panel border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center"
+  >
+    <p class="text-sm font-semibold text-slate-600">No hay parámetros para esta norma</p>
+  </div>
+  <div
+    *ngIf="cargando || parametros.length > 0"
+    class="overflow-x-auto rounded-panel border border-slate-200 bg-white shadow-sm"
+  >
+    <table class="w-full divide-y divide-slate-200 text-left text-sm">
+      <thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500">
+        <tr>
+          <th scope="col" class="px-4 py-3">Nombre</th>
+          <th scope="col" class="px-4 py-3">Código</th>
+          <th scope="col" class="px-4 py-3">Vigencia activa</th>
+          <th scope="col" class="px-4 py-3 text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr *ngIf="cargando">
+          <td colspan="4" class="px-4 py-8 text-center text-slate-500">Cargando parámetros…</td>
+        </tr>
+        <tr
+          *ngFor="let parametro of parametros; trackBy: trackParametro; let par = even"
+          [class.bg-white]="par"
+          [class.bg-slate-50]="!par"
+        >
+          <td class="px-4 py-3 font-semibold text-slate-800">{{ parametro.nombre }}</td>
+          <td class="px-4 py-3 text-slate-600">{{ parametro.codigo }}</td>
+          <td class="px-4 py-3 text-slate-600">{{ vigenciaTexto(parametro) }}</td>
+          <td class="px-4 py-3 text-right">
+            <app-boton variante="secundario" tamano="sm" (alHacerClic)="alVerDetalle.emit(parametro)">
+              Ver detalle
+            </app-boton>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

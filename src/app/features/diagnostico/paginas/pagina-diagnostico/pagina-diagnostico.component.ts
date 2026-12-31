@@ -1,4 +1,4 @@
-import { NgIf } from '@angular/common';
+import { NgFor, NgIf } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -27,6 +27,7 @@ import type {
   CalificacionEstandar,
   Empresa,
   EstandarMinimo,
+  RespuestaCumplimientoPhva,
   ResultadoCalificacion,
 } from '../../modelos';
 import { ServicioAutoevaluaciones } from '../../servicios/servicio-autoevaluaciones';
@@ -41,6 +42,7 @@ import { mensajeErrorHttp } from '../../utilidades/mensaje-error-http';
   selector: 'app-pagina-diagnostico',
   standalone: true,
   imports: [
+    NgFor,
     NgIf,
     RouterLink,
     AlertaComponent,
@@ -69,6 +71,7 @@ export class PaginaDiagnosticoComponent implements OnInit, OnDestroy {
   empresaId = '';
   cargando = true;
   creando = false;
+  umbralPlanMejora: string | null = null;
   private mensajeCarga = '';
 
   get autoevaluacion(): Autoevaluacion | null {
@@ -146,7 +149,13 @@ export class PaginaDiagnosticoComponent implements OnInit, OnDestroy {
   seleccionarEmpresa(id: string): void {
     this.empresaId = id;
     this.escritura.reiniciar();
+    this.umbralPlanMejora = null;
     this.mensajeCarga = '';
+    this.cdr.markForCheck();
+  }
+
+  actualizarUmbral(cumplimiento: RespuestaCumplimientoPhva | null): void {
+    this.umbralPlanMejora = cumplimiento?.umbral_plan_mejora ?? null;
     this.cdr.markForCheck();
   }
 

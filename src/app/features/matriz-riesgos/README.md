@@ -13,6 +13,7 @@ Consume la API del backend bajo `environment.apiBaseUrl`:
 - `GET /empresas/{id}/matriz-riesgos`
 - CRUD de `/procesos-actividades`, `/peligros` y `/controles-riesgo`
 - `PUT /peligros/{id}/evaluacion`
+- `GET /parametricas/vigentes/GTC45` (escalas del preview; permiso `matriz_riesgos.ver`)
 - `POST /peligros/{id}/sugerencias/valoracion` (no persiste; el auditor confirma)
 - `POST /evaluaciones-riesgo/{id}/sugerencias/controles` (no persiste; el auditor confirma)
 
@@ -22,16 +23,19 @@ La fuente de verdad es
 ## Reglas
 
 - El formulario de evaluación envía únicamente ND, NE y NC.
+- La ficha de evaluación muestra `detalle_vigencias` (código y fechas) en solo lectura. NP y NR siguen siendo los persistidos.
 - «Pedir sugerencia» rellena ND, NE, NC y la justificación. Cancelar no guarda.
 - «Sugerir controles» muestra la propuesta y la cita. Cerrar sin confirmar no crea controles.
 - NP, NR, interpretación y aceptabilidad **persistidos** siempre vienen de la
   respuesta del backend.
 - En el diálogo hay **vista previa local** (`ServicioCalculoRiesgoGtc45`) que
-  espeja las reglas de dominio mientras el usuario elige ND/NE/NC. Si al
-  guardar la API devolviera valores distintos, gana la API.
-- Fórmulas: NP = ND × NE; NR = NP × NC.
-- Interpretación (tabla A.3): I 600–4000; II 150–500; III 40–120; IV 0–20.
-- Aceptabilidad: I→NO_ACEPTABLE; II→ACEPTABLE_CON_CONTROL; III→MEJORABLE;
+  lee `GET /parametricas/vigentes/GTC45` y arma ND, NE, NC y los umbrales de NR.
+  Si el API falla, muestra el error y no inventa NP/NR. Si al guardar la API
+  devolviera valores distintos, gana la API.
+- Fórmulas: NP = ND × NE; NR = NP × NC. El preview usa los umbrales de la vigencia.
+- Con la semilla, la interpretación sigue la tabla A.3: I 600–4000; II 150–500;
+  III 40–120; IV 0–20.
+- Aceptabilidad de semilla: I→NO_ACEPTABLE; II→ACEPTABLE_CON_CONTROL; III→MEJORABLE;
   IV→ACEPTABLE.
 - D1: ND bajo es `0`; preview y backend producen NP=0, NR=0 e interpretación IV.
 - Una evaluación pertenece a un solo peligro y se guarda mediante upsert.

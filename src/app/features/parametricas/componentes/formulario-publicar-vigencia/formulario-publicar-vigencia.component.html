@@ -1,0 +1,30 @@
+<form
+  class="space-y-4 rounded-panel border border-slate-200 bg-white p-5 shadow-sm"
+  [formGroup]="formulario"
+  (ngSubmit)="enviar()"
+>
+  <h2 class="text-lg font-black text-slate-900">Publicar vigencia nueva</h2>
+  <p class="text-sm text-slate-600">
+    La vigencia abierta se cierra el día anterior. El valor publicado no se edita.
+  </p>
+  <app-alerta *ngIf="mensajeError" tipo="error" [mensaje]="mensajeError" />
+  <label class="block text-sm font-semibold text-slate-700">
+    Vigente desde
+    <input
+      type="date"
+      formControlName="vigencia_desde"
+      class="mt-1 w-full rounded-control border border-slate-300 px-3 py-2"
+    />
+  </label>
+  <label class="block text-sm font-semibold text-slate-700">
+    Valor JSON
+    <textarea
+      formControlName="valor_json"
+      rows="10"
+      class="mt-1 w-full rounded-control border border-slate-300 px-3 py-2 font-mono text-xs"
+    ></textarea>
+  </label>
+  <app-boton tipo="submit" [cargando]="publicando" [deshabilitado]="publicando">
+    Publicar
+  </app-boton>
+</form>

@@ -5,6 +5,7 @@
     *ngIf="finalizada"
     [puntajeTotal]="autoevaluacion?.puntaje_total ?? null"
     [requierePlanMejora]="autoevaluacion?.requiere_plan_mejora ?? false"
+    [umbralPlanMejora]="umbralPlanMejora"
   />
   <a *ngIf="enlacePlanId as idPlan" [routerLink]="['/planes-mejora', idPlan]">
     Ver plan de mejora

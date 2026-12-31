@@ -4,16 +4,51 @@ import { DIALOG_DATA, DialogRef } from "@angular/cdk/dialog";
 import { of, throwError } from "rxjs";
 import { HttpErrorResponse } from "@angular/common/http";
 
+import { ServicioParametricas } from "../../../parametricas/servicios/servicio-parametricas";
+import type { VigenciaActivaParametrica } from "../../../parametricas/modelos";
 import { ServicioAsistenciaRiesgo } from "../../servicios/servicio-asistencia-riesgo";
+import { ServicioCalculoRiesgoGtc45 } from "../../servicios/servicio-calculo-riesgo-gtc45";
 import {
   DatosFormularioMatriz,
   DialogoFormularioMatrizComponent,
 } from "./dialogo-formulario-matriz.component";
 
+function vigencia(codigo: string, valor: unknown): VigenciaActivaParametrica {
+  return {
+    codigo,
+    norma_origen: "GTC45",
+    vigencia_id: "v1",
+    vigencia_desde: "2012-01-01",
+    vigencia_hasta: null,
+    valor,
+  };
+}
+
+const VIGENTES_SEMILLA: VigenciaActivaParametrica[] = [
+  vigencia("gtc45.nd", [10, 6, 2, 0]),
+  vigencia("gtc45.ne", [4, 3, 2, 1]),
+  vigencia("gtc45.nc", [100, 60, 25, 10]),
+  vigencia("gtc45.umbrales_nr", {
+    rangos: [
+      { interpretacion: "I", minimo: 600, maximo: 4000 },
+      { interpretacion: "II", minimo: 150, maximo: 500 },
+      { interpretacion: "III", minimo: 40, maximo: 120 },
+      { interpretacion: "IV", minimo: 0, maximo: 20 },
+    ],
+    aceptabilidad: {
+      I: "NO_ACEPTABLE",
+      II: "ACEPTABLE_CON_CONTROL",
+      III: "MEJORABLE",
+      IV: "ACEPTABLE",
+    },
+  }),
+];
+
 describe("DialogoFormularioMatrizComponent", () => {
   let fixture: ComponentFixture<DialogoFormularioMatrizComponent>;
   const cerrar = jest.fn();
   const asistencia = { sugerirValoracion: jest.fn() };
+  const parametricas = { listarVigentes: jest.fn() };
 
   async function crear(datos: DatosFormularioMatriz): Promise<void> {
     TestBed.resetTestingModule();
@@ -23,15 +58,21 @@ describe("DialogoFormularioMatrizComponent", () => {
         { provide: DIALOG_DATA, useValue: datos },
         { provide: DialogRef, useValue: { close: cerrar } },
         { provide: ServicioAsistenciaRiesgo, useValue: asistencia },
+        { provide: ServicioParametricas, useValue: parametricas },
+        ServicioCalculoRiesgoGtc45,
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(DialogoFormularioMatrizComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
   }
 
   beforeEach(() => {
     cerrar.mockClear();
     asistencia.sugerirValoracion.mockReset();
+    parametricas.listarVigentes.mockReset();
+    parametricas.listarVigentes.mockReturnValue(of(VIGENTES_SEMILLA));
   });
 
   it("should emitir solamente ND NE y NC al guardar evaluación", async () => {
@@ -72,6 +113,10 @@ describe("DialogoFormularioMatrizComponent", () => {
       interpretacion_nr: "I",
       aceptabilidad: "NO_ACEPTABLE",
     });
+    expect(parametricas.listarVigentes).toHaveBeenCalledWith("GTC45");
+    expect(fixture.componentInstance.ndValidos).toEqual([10, 6, 2, 0]);
+    expect(fixture.componentInstance.neValidos).toEqual([4, 3, 2, 1]);
+    expect(fixture.componentInstance.ncValidos).toEqual([100, 60, 25, 10]);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain("Vista previa");
     expect((fixture.nativeElement as HTMLElement).textContent).toContain("Nivel I");
 
@@ -88,6 +133,12 @@ describe("DialogoFormularioMatrizComponent", () => {
       interpretacion_nr: "IV",
       aceptabilidad: "ACEPTABLE",
     });
+  });
+
+  it("should no pedir escalas GTC 45 en formularios que no evalúan", async () => {
+    await crear({ tipo: "proceso", titulo: "Proceso" });
+
+    expect(parametricas.listarVigentes).not.toHaveBeenCalled();
   });
 
   it("should advertir cuando EPP sería el único control", async () => {
@@ -307,5 +358,63 @@ describe("DialogoFormularioMatrizComponent", () => {
     fixture.componentInstance.pedirSugerencia();
 
     expect(fixture.componentInstance.mensajeErrorSugerencia).toContain("sugerencia");
+  });
+
+  it("should no inventar NP NR si fallan las escalas vigentes", async () => {
+    parametricas.listarVigentes.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 500,
+            error: { mensaje: "No fue posible leer las vigencias" },
+          })
+      )
+    );
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      valores: {
+        nivel_deficiencia: 10,
+        nivel_exposicion: 4,
+        nivel_consecuencia: 100,
+      },
+    });
+
+    expect(fixture.componentInstance.preview).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      "No fue posible leer las vigencias"
+    );
+  });
+
+  it("should no calcular un ND fuera de la vigencia cargada", async () => {
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      valores: {
+        nivel_deficiencia: 5,
+        nivel_exposicion: 4,
+        nivel_consecuencia: 100,
+      },
+    });
+
+    expect(fixture.componentInstance.preview).toBeNull();
+  });
+
+  it("should no inventar NP NR si la vigencia GTC 45 está incompleta", async () => {
+    parametricas.listarVigentes.mockReturnValue(of([vigencia("gtc45.nd", [10, 6, 2, 0])]));
+    await crear({
+      tipo: "evaluacion",
+      titulo: "Evaluar",
+      valores: {
+        nivel_deficiencia: 10,
+        nivel_exposicion: 4,
+        nivel_consecuencia: 100,
+      },
+    });
+
+    expect(fixture.componentInstance.preview).toBeNull();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      "La vigencia gtc45.ne no trae una lista de enteros."
+    );
   });
 });

@@ -11,6 +11,7 @@ export type { CalificacionEstandar } from './calificacion-estandar';
 export type { Evidencia } from './evidencia';
 export type { RespuestaEnlaceDescarga } from './respuesta-enlace-descarga';
 export type { Autoevaluacion } from './autoevaluacion';
+export type { VigenciaCongelada } from './vigencia-congelada';
 export type { SolicitudCrearAutoevaluacion } from './solicitud-crear-autoevaluacion';
 export type { SolicitudCalificarEstandar } from './solicitud-calificar-estandar';
 export type { CumplimientoFasePhva, RespuestaCumplimientoPhva } from './cumplimiento-phva.model';

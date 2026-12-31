@@ -31,6 +31,7 @@ describe("BarraLateralComponent", () => {
           { path: "documentos", children: [] },
           { path: "indicadores", children: [] },
           { path: "consulta-normativa", children: [] },
+          { path: "parametricas", children: [] },
           { path: "accesos", children: [] },
         ]),
       ],
@@ -124,6 +125,22 @@ describe("BarraLateralComponent", () => {
 
     expect(consulta?.getAttribute("href")).toBe("/consulta-normativa");
     expect(consulta?.textContent).toContain("Consulta");
+  });
+
+  it("should ocultar parametricas sin parametricas.ver", () => {
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('a[aria-label="Paramétricas"]')
+    ).toBeNull();
+  });
+
+  it("should mostrar parametricas con parametricas.ver", () => {
+    usuario.set(usuarioPrueba("AUDITOR_SST", ["inicio.ver", "parametricas.ver"]));
+    fixture.detectChanges();
+
+    const parametricas = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[aria-label="Paramétricas"]'
+    );
+    expect(parametricas?.getAttribute("href")).toBe("/parametricas");
   });
 
   it("should ocultar accesos sin accesos.administrar", () => {

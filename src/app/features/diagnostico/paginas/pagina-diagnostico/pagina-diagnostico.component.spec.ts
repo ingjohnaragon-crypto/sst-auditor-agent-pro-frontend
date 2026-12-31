@@ -40,6 +40,14 @@ describe('PaginaDiagnosticoComponent', () => {
     puntaje_total: null,
     requiere_plan_mejora: false,
     calificaciones: [],
+    detalle_vigencias: [
+      {
+        codigo: 'res312.umbrales',
+        vigencia_id: 'vig-2',
+        vigencia_desde: '2019-01-01',
+        vigencia_hasta: null,
+      },
+    ],
     fecha_creacion: '2026-09-19T10:00:00Z',
     fecha_actualizacion: '2026-09-19T10:00:00Z',
   };
@@ -108,6 +116,8 @@ describe('PaginaDiagnosticoComponent', () => {
     expect(crear).toHaveBeenCalled();
     expect(fixture.componentInstance.autoevaluacion?.id).toBe('ae-1');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Recursos');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('res312.umbrales');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('2019-01-01');
   });
 
   it('should calificar un item', () => {
