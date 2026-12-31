@@ -8,10 +8,12 @@ Repositorio documental de empresa (SP-286). Consume el API de SP-284:
 El navegador no usa SDK de Cloudflare ni recibe credenciales o URL del bucket.
 La descarga es un `blob` autenticado con el interceptor Bearer.
 
-## RBAC
+## Permisos
 
-- `CONSULTA`: lista y descarga.
-- `ADMINISTRADOR` / `AUDITOR_SST`: además carga y elimina (con confirmación).
+- `archivos.ver`: lista.
+- `archivos.descargar`: descarga.
+- `archivos.crear`: carga.
+- `archivos.eliminar`: elimina con confirmación.
 
 ## Errores de UI
 

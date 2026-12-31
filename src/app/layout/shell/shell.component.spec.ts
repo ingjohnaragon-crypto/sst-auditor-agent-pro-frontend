@@ -18,6 +18,8 @@ describe('ShellComponent', () => {
           provide: ServicioAutenticacion,
           useValue: {
             usuarioActual: signal(null).asReadonly(),
+            tienePermiso: () => false,
+            nombresPerfiles: () => 'Sin perfil',
             cerrarSesion: jest.fn(),
           },
         },

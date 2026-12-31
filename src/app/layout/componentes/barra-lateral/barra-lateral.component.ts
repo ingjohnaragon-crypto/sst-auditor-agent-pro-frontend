@@ -1,12 +1,25 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import { ENLACES_MENU } from '../../../nucleo/auth/constantes-permisos';
+import { ServicioAutenticacion } from '../../../nucleo/auth/servicio-autenticacion';
 
 @Component({
   selector: 'app-barra-lateral',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, RouterLink, RouterLinkActive],
   templateUrl: './barra-lateral.component.html',
   styleUrls: ['./barra-lateral.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BarraLateralComponent {}
+export class BarraLateralComponent {
+  private readonly autenticacion = inject(ServicioAutenticacion);
+
+  readonly enlacesVisibles = computed(() => {
+    this.autenticacion.usuarioActual();
+    return ENLACES_MENU.filter((enlace) => this.autenticacion.tienePermiso(enlace.permiso));
+  });
+
+  readonly trackEnlace = (_indice: number, enlace: { ruta: string }): string => enlace.ruta;
+}

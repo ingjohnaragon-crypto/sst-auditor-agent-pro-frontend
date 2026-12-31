@@ -13,6 +13,8 @@ import {
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 
 import { environment } from '../../../../../environments/environment';
+import { EVIDENCIAS_DESCARGAR } from '../../../../nucleo/auth/constantes-permisos';
+import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import type { Evidencia } from '../../modelos';
 import { ServicioEvidencias } from '../../servicios/servicio-evidencias';
 import { mensajeErrorHttp } from '../../utilidades/mensaje-error-http';
@@ -36,6 +38,7 @@ export class VisorEvidenciaComponent implements OnChanges {
   cargando = false;
 
   private readonly evidencias = inject(ServicioEvidencias);
+  private readonly autenticacion = inject(ServicioAutenticacion);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly cdr = inject(ChangeDetectorRef);
   private solicitud = 0;
@@ -61,6 +64,12 @@ export class VisorEvidenciaComponent implements OnChanges {
       if (actual && actual.activo === false) {
         this.error = 'La evidencia no está disponible.';
       }
+      return;
+    }
+    if (!this.autenticacion.tienePermiso(EVIDENCIAS_DESCARGAR)) {
+      this.cargando = false;
+      this.error = 'No tienes permiso para descargar evidencias.';
+      this.cdr.markForCheck();
       return;
     }
     this.pedirEnlace(actual.id);

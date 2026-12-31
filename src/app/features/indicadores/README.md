@@ -10,10 +10,10 @@ Pantalla de captura del período, resultado contra la meta e histórico (SP-275 
 
 El cliente **no** calcula `tasa_frecuencia` ni `tasa_severidad` y **no** aplica el factor 240000. Muestra los valores que devuelve el API.
 
-## RBAC
+## Permisos
 
-- `CONSULTA`: ver histórico y resultado. El formulario permanece deshabilitado.
-- `ADMINISTRADOR` / `AUDITOR_SST`: calcular y guardar el período.
+- `indicadores.ver`: histórico y resultado. El formulario permanece deshabilitado.
+- `indicadores.crear`: calcular y guardar el período.
 - Sin empresa seleccionada, los campos y los botones de escritura quedan inactivos.
 - Si el formulario es inválido (por ejemplo, horas trabajadas en 0), Calcular muestra el motivo y no llama al API.
 

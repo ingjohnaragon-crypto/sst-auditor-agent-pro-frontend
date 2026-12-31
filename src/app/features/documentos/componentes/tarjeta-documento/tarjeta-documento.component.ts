@@ -23,6 +23,7 @@ import { etiquetarEstado } from '../../utilidades/avance-documentos';
 export class TarjetaDocumentoComponent {
   @Input({ required: true }) vista!: DocumentoVista;
   @Input() puedeEscribir = false;
+  @Input() permiteDescargar = true;
   @Input() subiendoTipoId: string | null = null;
   @Input() descargandoTipoId: string | null = null;
   @Input() revisandoTipoId: string | null = null;
@@ -40,7 +41,7 @@ export class TarjetaDocumentoComponent {
   }
 
   get puedeDescargar(): boolean {
-    return this.vista.documento.estado !== 'PENDIENTE';
+    return this.permiteDescargar && this.vista.documento.estado !== 'PENDIENTE';
   }
 
   get puedeRevisar(): boolean {

@@ -4,11 +4,11 @@
  */
 export function resolverUrlRetorno(returnUrl: string | null | undefined): string {
   if (!returnUrl) {
-    return '/dashboard';
+    return '/';
   }
   const url = returnUrl.trim();
   if (!url.startsWith('/') || url.startsWith('//')) {
-    return '/dashboard';
+    return '/';
   }
   return url;
 }

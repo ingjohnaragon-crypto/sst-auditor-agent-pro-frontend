@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { of } from 'rxjs';
+
+import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { ServicioEvidencias } from '../../servicios/servicio-evidencias';
 import { GrupoPhvaComponent } from './grupo-phva.component';
 
 describe('GrupoPhvaComponent', () => {
@@ -8,6 +12,20 @@ describe('GrupoPhvaComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [GrupoPhvaComponent],
+      providers: [
+        {
+          provide: ServicioAutenticacion,
+          useValue: { tienePermiso: () => true, usuarioActual: () => null },
+        },
+        {
+          provide: ServicioEvidencias,
+          useValue: {
+            listarPorCalificacion: () => of([]),
+            subirArchivo: () => of(null),
+            obtenerEnlaceDescarga: () => of({ url: '/x', expira_en_segundos: 1 }),
+          },
+        },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(GrupoPhvaComponent);
     fixture.componentInstance.ciclo = 'PLANEAR';

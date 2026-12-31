@@ -36,8 +36,9 @@ La fuente de verdad es
 - D1: ND bajo es `0`; preview y backend producen NP=0, NR=0 e interpretación IV.
 - Una evaluación pertenece a un solo peligro y se guarda mediante upsert.
 - EPP como único control muestra una advertencia no bloqueante.
-- `CONSULTA` tiene vista de solo lectura. `ADMINISTRADOR` y `AUDITOR_SST`
-  ven acciones de escritura; el backend mantiene la autorización real.
+- Sin `matriz_riesgos.crear`, `editar` o `eliminar` la vista es de solo lectura.
+  Un perfil con solo `editar` puede editar y no ve crear ni eliminar.
+  El backend mantiene la autorización real.
 - Eliminar un proceso o peligro requiere confirmación y refleja el CASCADE al
   recargar la matriz.
 

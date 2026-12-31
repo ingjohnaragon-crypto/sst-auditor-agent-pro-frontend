@@ -19,24 +19,27 @@ Módulo de sesión, interceptor Bearer, guards de ruta y autorización UX.
 
 ## Guards (UX, no seguridad)
 
-> Los guards y `*appSiTieneRol` solo controlan navegación/UI. La autorización real la impone el backend con `requerir_roles`.
+> Los guards y `*appSiTienePermiso` solo controlan navegación/UI. La autorización real la impone el backend con `requerir_permiso`.
 
 | Guard | Comportamiento |
 |---|---|
 | `guardAutenticacion` | Sin sesión → `/login?returnUrl=...` |
-| `guardRoles` | Lee `data.rolesPermitidos`; rol no permitido → `/acceso-denegado` |
+| `guardPermiso` | Lee `data.permiso` o `data.permisos`; sin permiso → `/acceso-denegado` |
+| `guardAterrizaje` | `/` va al primer módulo permitido o a `/acceso-denegado` |
 
-Componer en rutas sensibles: `canActivate: [guardAutenticacion, guardRoles]`.
+Componer en rutas de módulo: `canActivate: [guardPermiso]` con el `ver` de la funcionalidad. `/accesos` exige `accesos.administrar`.
 
-Roles de auditoría sensible (médica / siniestralidad): `ROLES_AUDITORIA_SENSIBLE` → `ADMINISTRADOR`, `AUDITOR_SST`.
+`/auth/yo` entrega `perfiles` y `permisos`. El cliente no inventa permisos a partir de `rol`.
 
 ## Archivos
 
 | Archivo | Rol |
 |---|---|
-| `servicio-autenticacion.ts` | login, refresh, yo, logout |
+| `servicio-autenticacion.ts` | login, refresh, yo, logout, `tienePermiso` |
 | `almacen-tokens.ts` | persistencia de tokens |
 | `interceptor-autenticacion.ts` | Bearer + refresh automático |
 | `guard-autenticacion.ts` | sesión requerida |
-| `guard-roles.ts` | rol en `route.data` |
+| `guard-permiso.ts` | permiso en `route.data` |
+| `guard-aterrizaje.ts` | primer módulo permitido |
+| `constantes-permisos.ts` | códigos usados en rutas y menú |
 | `resolver-url-retorno.ts` | evita open-redirect en `returnUrl` |

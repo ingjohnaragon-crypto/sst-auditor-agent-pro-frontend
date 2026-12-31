@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { PanelMatrizDiagnosticoComponent } from './panel-matriz-diagnostico.component';
 import type { EstandarMinimo } from '../../modelos';
+import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 
 const estandares: EstandarMinimo[] = [
   {
@@ -27,7 +28,13 @@ describe('PanelMatrizDiagnosticoComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PanelMatrizDiagnosticoComponent],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ServicioAutenticacion,
+          useValue: { tienePermiso: () => true, usuarioActual: () => null },
+        },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(PanelMatrizDiagnosticoComponent);
     fixture.componentRef.setInput('estandares', estandares);

@@ -16,10 +16,11 @@ El cliente **no** usa SDK R2 ni recibe `clave_objeto` / URL de bucket.
 
 `(documentos con estado ≠ PENDIENTE / total) * 100`, redondeado, con los datos del GET de empresa.
 
-## RBAC
+## Permisos
 
-- `CONSULTA`: ver pestañas, avance y descargar.
-- `ADMINISTRADOR` / `AUDITOR_SST`: cargar/reemplazar y marcar revisado.
+- `documentos.ver`: pestañas y avance.
+- `documentos.descargar`: descarga de archivo y acta COPASST.
+- `documentos.editar`: cargar/reemplazar y marcar revisado.
 
 ## Ruta
 

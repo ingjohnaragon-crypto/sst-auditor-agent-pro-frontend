@@ -5,6 +5,7 @@ import { of, Subject, throwError } from 'rxjs';
 
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import type { UsuarioAutenticado } from '../../../../nucleo/auth/modelos/usuario-autenticado';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import type { Evidencia } from '../../modelos';
 import { ServicioEvidencias } from '../../servicios/servicio-evidencias';
 import { ZonaCargaEvidenciaComponent } from './zona-carga-evidencia.component';
@@ -25,14 +26,10 @@ describe('ZonaCargaEvidenciaComponent', () => {
   let fixture: ComponentFixture<ZonaCargaEvidenciaComponent>;
   let subirArchivo: jest.Mock;
   let listarPorCalificacion: jest.Mock;
-  const usuario = signal<UsuarioAutenticado | null>({
-    id: '1',
-    nombre_completo: 'Ana',
-    correo: 'ana@empresa.com',
-    rol: 'AUDITOR_SST',
-  });
+  const usuario = signal<UsuarioAutenticado | null>(usuarioPrueba('AUDITOR_SST'));
 
   beforeEach(async () => {
+    usuario.set(usuarioPrueba('AUDITOR_SST'));
     subirArchivo = jest.fn(() => of(evidencia));
     listarPorCalificacion = jest.fn(() => of([]));
     await TestBed.configureTestingModule({
@@ -48,7 +45,10 @@ describe('ZonaCargaEvidenciaComponent', () => {
         },
         {
           provide: ServicioAutenticacion,
-          useValue: { usuarioActual: usuario.asReadonly() },
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
         },
       ],
     }).compileComponents();
@@ -75,12 +75,7 @@ describe('ZonaCargaEvidenciaComponent', () => {
   });
 
   it('should ocultar la zona de carga para CONSULTA', () => {
-    usuario.set({
-      id: '2',
-      nombre_completo: 'Leo',
-      correo: 'leo@empresa.com',
-      rol: 'CONSULTA',
-    });
+    usuario.set(usuarioPrueba('CONSULTA'));
     fixture.detectChanges();
     const zona = (fixture.nativeElement as HTMLElement).querySelector('input[type="file"]');
     expect(zona).toBeNull();
@@ -174,6 +169,21 @@ describe('ZonaCargaEvidenciaComponent', () => {
     expect(componente.evidenciaEnVisor).toEqual(evidencia);
     componente.cerrarVisor();
     expect(componente.evidenciaEnVisor).toBeNull();
+  });
+
+  it('should no listar evidencias sin evidencias.ver', () => {
+    usuario.set(usuarioPrueba('CONSULTA', ['diagnostico.ver']));
+    listarPorCalificacion.mockClear();
+    fixture.componentInstance.ngOnChanges({
+      calificacionId: {
+        currentValue: 'cal-1',
+        previousValue: '',
+        firstChange: false,
+        isFirstChange: () => false,
+      },
+    });
+    expect(listarPorCalificacion).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.evidencias).toEqual([]);
   });
 
   it('should no recargar la lista si el id queda vacio', () => {

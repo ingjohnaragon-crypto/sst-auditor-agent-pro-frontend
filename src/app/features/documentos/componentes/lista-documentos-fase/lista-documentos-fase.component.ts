@@ -21,6 +21,7 @@ import { TarjetaDocumentoComponent } from '../tarjeta-documento/tarjeta-document
 export class ListaDocumentosFaseComponent {
   @Input({ required: true }) vistas: DocumentoVista[] = [];
   @Input() puedeEscribir = false;
+  @Input() puedeDescargar = true;
   @Input() subiendoTipoId: string | null = null;
   @Input() descargandoTipoId: string | null = null;
   @Input() revisandoTipoId: string | null = null;

@@ -1,0 +1,68 @@
+<section class="space-y-4">
+  <p *ngIf="!perfil" class="text-sm text-slate-500">
+    Elige un perfil y abre su matriz desde las acciones.
+  </p>
+  <div *ngIf="perfil" class="space-y-1">
+    <p class="sst-etiqueta">Perfil</p>
+    <h2 class="text-lg font-black text-slate-900">{{ perfil.nombre }}</h2>
+    <p *ngIf="perfil.es_sistema" class="text-sm text-slate-500">
+      El perfil de sistema conserva todos los permisos y no se edita.
+    </p>
+    <p *ngIf="!perfil.es_sistema" class="text-sm text-slate-500">
+      Estos permisos aplican a los usuarios que tengan este perfil.
+    </p>
+  </div>
+
+  <div
+    *ngIf="perfil"
+    class="overflow-x-auto rounded-panel border border-slate-200 bg-white shadow-sm"
+  >
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500">
+        <tr>
+          <th scope="col" class="px-4 py-3 text-left">Funcionalidad</th>
+          <th
+            *ngFor="let accion of acciones; trackBy: trackAccion"
+            scope="col"
+            class="px-3 py-3 text-center"
+          >
+            {{ accion }}
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr
+          *ngFor="let funcionalidad of funcionalidades; trackBy: trackFuncionalidad; let par = even"
+          [class.bg-white]="par"
+          [class.bg-slate-50]="!par"
+        >
+          <th scope="row" class="px-4 py-3 text-left font-semibold text-slate-800">
+            {{ funcionalidad.nombre }}
+          </th>
+          <td
+            *ngFor="let accion of acciones; trackBy: trackAccion"
+            class="px-3 py-3 text-center"
+          >
+            <input
+              *ngIf="permisoDe(funcionalidad, accion) as permiso"
+              type="checkbox"
+              [checked]="estaMarcado(permiso.codigo)"
+              [disabled]="casillaDeshabilitada(permiso.reservado)"
+              [attr.aria-label]="funcionalidad.nombre + ' ' + accion"
+              (change)="cambiar(permiso.codigo, marcadoDesdeEvento($event))"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <app-boton
+    *ngIf="perfil && !perfil.es_sistema"
+    [cargando]="guardando"
+    [deshabilitado]="guardando"
+    (alHacerClic)="guardar()"
+  >
+    Guardar permisos
+  </app-boton>
+</section>

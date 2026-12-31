@@ -15,6 +15,7 @@ import { formatearTamanoBytes } from '../../utilidades/formato-archivo';
 export class ListaArchivosComponent {
   @Input({ required: true }) archivos: ArchivoDocumental[] = [];
   @Input() puedeEscribir = false;
+  @Input() puedeDescargar = true;
   @Input() descargandoId: string | null = null;
   @Input() eliminandoId: string | null = null;
 

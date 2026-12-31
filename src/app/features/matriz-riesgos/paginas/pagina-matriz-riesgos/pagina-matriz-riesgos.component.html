@@ -9,7 +9,7 @@
       </p>
     </div>
 
-    <app-boton *ngIf="puedeEscribir && empresaSeleccionadaId" (alHacerClic)="abrirCrearProceso()">
+    <app-boton *ngIf="puedeCrear && empresaSeleccionadaId" (alHacerClic)="abrirCrearProceso()">
       + Agregar proceso
     </app-boton>
   </header>
@@ -17,7 +17,7 @@
   <app-alerta
     *ngIf="!puedeEscribir"
     tipo="informativa"
-    mensaje="Tu rol es de consulta. Puedes revisar toda la matriz, pero las acciones de escritura están ocultas."
+    mensaje="Tu perfil es de consulta. Puedes revisar toda la matriz, pero las acciones de escritura están ocultas."
   />
   <app-alerta
     *ngIf="mensajeError"
@@ -80,7 +80,7 @@
   >
     <h2 class="text-lg font-bold text-slate-800">La matriz está vacía</h2>
     <p class="mt-2 text-sm text-slate-600">Agrega el primer proceso o actividad.</p>
-    <div *ngIf="puedeEscribir" class="mt-5">
+    <div *ngIf="puedeCrear" class="mt-5">
       <app-boton (alHacerClic)="abrirCrearProceso()">Agregar proceso</app-boton>
     </div>
   </section>
@@ -108,11 +108,12 @@
       </summary>
 
       <div class="space-y-4 p-4 sm:p-5">
-        <div *ngIf="puedeEscribir" class="flex flex-wrap gap-2">
-          <app-boton tamano="sm" (alHacerClic)="abrirCrearPeligro(nodoProceso.proceso)">
+        <div *ngIf="puedeCrear || puedeEditar || puedeEliminar" class="flex flex-wrap gap-2">
+          <app-boton *ngIf="puedeCrear" tamano="sm" (alHacerClic)="abrirCrearPeligro(nodoProceso.proceso)">
             + Peligro
           </app-boton>
           <app-boton
+            *ngIf="puedeEditar"
             tamano="sm"
             variante="secundario"
             (alHacerClic)="abrirEditarProceso(nodoProceso.proceso)"
@@ -120,6 +121,7 @@
             Editar proceso
           </app-boton>
           <app-boton
+            *ngIf="puedeEliminar"
             tamano="sm"
             variante="peligro"
             (alHacerClic)="confirmarEliminarProceso(nodoProceso.proceso)"
@@ -153,8 +155,9 @@
                 {{ nodo.peligro.efectos_posibles || "Sin efectos posibles registrados" }}
               </p>
             </div>
-            <div *ngIf="puedeEscribir" class="flex flex-wrap gap-2">
+            <div *ngIf="puedeEditar || puedeEliminar" class="flex flex-wrap gap-2">
               <app-boton
+                *ngIf="puedeEditar"
                 tamano="sm"
                 variante="secundario"
                 (alHacerClic)="abrirEditarPeligro(nodo.peligro)"
@@ -162,6 +165,7 @@
                 Editar
               </app-boton>
               <app-boton
+                *ngIf="puedeEliminar"
                 tamano="sm"
                 variante="peligro"
                 (alHacerClic)="confirmarEliminarPeligro(nodo.peligro)"
@@ -190,7 +194,7 @@
                   />
                 </div>
                 <app-boton
-                  *ngIf="puedeEscribir"
+                  *ngIf="puedeEditar || (!nodo.evaluacion && puedeCrear)"
                   tamano="sm"
                   variante="secundario"
                   (alHacerClic)="abrirEvaluacion(nodo)"
@@ -243,15 +247,16 @@
                   <h4 class="font-black text-slate-900">Controles</h4>
                   <p class="text-xs text-slate-500">Jerarquía de medidas de intervención</p>
                 </div>
-                <div *ngIf="puedeEscribir && nodo.evaluacion" class="flex flex-wrap gap-2">
+                <div *ngIf="nodo.evaluacion && (puedeEditar || puedeCrear)" class="flex flex-wrap gap-2">
                   <app-boton
+                    *ngIf="puedeEditar"
                     tamano="sm"
                     variante="secundario"
                     (alHacerClic)="abrirSugerirControles(nodo)"
                   >
                     Sugerir controles
                   </app-boton>
-                  <app-boton tamano="sm" (alHacerClic)="abrirCrearControl(nodo)">
+                  <app-boton *ngIf="puedeCrear" tamano="sm" (alHacerClic)="abrirCrearControl(nodo)">
                     + Control
                   </app-boton>
                 </div>
@@ -278,8 +283,9 @@
                     </p>
                     <p class="mt-1 text-sm text-slate-700">{{ control.descripcion }}</p>
                   </div>
-                  <div *ngIf="puedeEscribir" class="flex gap-2">
+                  <div *ngIf="puedeEditar || puedeEliminar" class="flex gap-2">
                     <button
+                      *ngIf="puedeEditar"
                       type="button"
                       class="text-xs font-bold text-indigo-700 hover:underline"
                       (click)="abrirEditarControl(control, nodo.controles.length)"
@@ -287,6 +293,7 @@
                       Editar
                     </button>
                     <button
+                      *ngIf="puedeEliminar"
                       type="button"
                       class="text-xs font-bold text-red-700 hover:underline"
                       (click)="confirmarEliminarControl(control)"

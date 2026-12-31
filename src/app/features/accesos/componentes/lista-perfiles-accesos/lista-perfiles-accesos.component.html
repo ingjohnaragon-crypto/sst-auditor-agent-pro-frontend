@@ -1,0 +1,109 @@
+<div
+  *ngIf="perfiles.length === 0"
+  class="rounded-panel border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center"
+>
+  <p class="text-sm font-semibold text-slate-600">No hay perfiles para mostrar</p>
+</div>
+
+<div
+  *ngIf="perfiles.length > 0"
+  class="overflow-x-auto rounded-panel border border-slate-200 bg-white shadow-sm"
+>
+  <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+    <thead class="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500">
+      <tr>
+        <th scope="col" class="px-4 py-3">Perfil</th>
+        <th scope="col" class="px-4 py-3">Usuarios</th>
+        <th scope="col" class="px-4 py-3">Tipo</th>
+        <th scope="col" class="px-4 py-3 text-right">Acciones</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <tr
+        *ngFor="let perfil of perfiles; trackBy: trackPerfil; let par = even"
+        class="cursor-pointer"
+        [class.bg-indigo-50]="perfil.id === perfilSeleccionadoId"
+        [class.bg-white]="perfil.id !== perfilSeleccionadoId && par"
+        [class.bg-slate-50]="perfil.id !== perfilSeleccionadoId && !par"
+        (click)="alSeleccionar.emit(perfil)"
+      >
+        <td class="px-4 py-3 font-semibold text-slate-800">{{ perfil.nombre }}</td>
+        <td class="px-4 py-3 text-slate-600">{{ perfil.total_usuarios }}</td>
+        <td class="px-4 py-3 text-slate-600">{{ perfil.es_sistema ? 'Sistema' : 'Personalizado' }}</td>
+        <td class="px-4 py-3">
+          <div
+            class="flex flex-nowrap items-center justify-end gap-2"
+            (click)="$event.stopPropagation()"
+          >
+            <app-boton
+              variante="secundario"
+              tamano="sm"
+              (alHacerClic)="alAbrirMatriz.emit(perfil)"
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M4 4h16v16H4z" />
+                <path d="M4 10h16M10 4v16" />
+                <path d="m13 15 2 2 4-4" />
+              </svg>
+              <span class="sr-only">Matriz</span>
+            </app-boton>
+            <app-boton variante="secundario" tamano="sm" (alHacerClic)="alEditar.emit(perfil)">
+              <svg
+                *ngIf="!perfil.es_sistema"
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <svg
+                *ngIf="perfil.es_sistema"
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span class="sr-only">{{ perfil.es_sistema ? 'Ver' : 'Editar' }}</span>
+            </app-boton>
+            <app-boton
+              *ngIf="!perfil.es_sistema"
+              variante="peligro"
+              tamano="sm"
+              (alHacerClic)="alEliminar.emit(perfil)"
+            >
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18" />
+                <path d="M8 6V4h8v2" />
+                <path d="M19 6l-1 14H6L5 6" />
+              </svg>
+              <span class="sr-only">Eliminar</span>
+            </app-boton>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

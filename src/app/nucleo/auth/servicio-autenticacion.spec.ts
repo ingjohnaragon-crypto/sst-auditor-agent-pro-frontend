@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { AlmacenTokens } from './almacen-tokens';
 import { ServicioAutenticacion } from './servicio-autenticacion';
 import type { UsuarioAutenticado } from './modelos/usuario-autenticado';
+import { usuarioPrueba } from './pruebas/usuario-prueba';
 
 describe('ServicioAutenticacion', () => {
   let servicio: ServicioAutenticacion;
@@ -15,10 +16,8 @@ describe('ServicioAutenticacion', () => {
   let router: Router;
 
   const usuarioMock: UsuarioAutenticado = {
+    ...usuarioPrueba('AUDITOR_SST'),
     id: '11111111-1111-1111-1111-111111111111',
-    nombre_completo: 'Ana Auditora',
-    correo: 'ana@empresa.com',
-    rol: 'AUDITOR_SST',
   };
 
   beforeEach(() => {
@@ -74,6 +73,23 @@ describe('ServicioAutenticacion', () => {
     expect(almacen.obtenerTokenRefresco()).toBe('ref-1');
     expect(servicio.usuarioActual()).toEqual(usuarioMock);
     expect(servicio.estaAutenticado()).toBe(true);
+    expect(servicio.tienePermiso('diagnostico.editar')).toBe(true);
+    expect(servicio.tienePermiso('accesos.administrar')).toBe(false);
+    expect(servicio.nombresPerfiles()).toBe('Auditor SST');
+  });
+
+  it('should tratar rol nulo y permisos ausentes como sesion sin acciones', () => {
+    const sinRol: UsuarioAutenticado = {
+      ...usuarioMock,
+      rol: null,
+      perfiles: [],
+      permisos: [],
+    };
+    servicio.obtenerYo().subscribe();
+    httpMock.expectOne(`${environment.apiBaseUrl}/auth/yo`).flush(sinRol);
+    expect(servicio.usuarioActual()?.rol).toBeNull();
+    expect(servicio.tienePermiso('inicio.ver')).toBe(false);
+    expect(servicio.nombresPerfiles()).toBe('Sin perfil');
   });
 
   it('should propagar HttpErrorResponse when login falla', (done) => {

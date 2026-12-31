@@ -14,7 +14,11 @@ import { finalize } from 'rxjs/operators';
 
 import { AlertaComponent, BotonComponent, ServicioModal } from '@app/shared';
 
-import { ROLES_ESCRITURA_SST } from '../../../../nucleo/auth/constantes-roles';
+import {
+  ARCHIVOS_CREAR,
+  ARCHIVOS_DESCARGAR,
+  ARCHIVOS_ELIMINAR,
+} from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import type { Empresa } from '../../../diagnostico/modelos';
 import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
@@ -68,9 +72,20 @@ export class PaginaArchivosComponent implements OnInit, OnDestroy {
 
   readonly trackEmpresa = (_: number, empresa: Empresa): string => empresa.id;
 
+  get puedeCrear(): boolean {
+    return this.autenticacion.tienePermiso(ARCHIVOS_CREAR);
+  }
+
+  get puedeEliminar(): boolean {
+    return this.autenticacion.tienePermiso(ARCHIVOS_ELIMINAR);
+  }
+
+  get puedeDescargar(): boolean {
+    return this.autenticacion.tienePermiso(ARCHIVOS_DESCARGAR);
+  }
+
   get puedeEscribir(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return !!rol && ROLES_ESCRITURA_SST.includes(rol);
+    return this.puedeCrear || this.puedeEliminar;
   }
 
   ngOnInit(): void {
@@ -143,7 +158,7 @@ export class PaginaArchivosComponent implements OnInit, OnDestroy {
   }
 
   alSeleccionarArchivo(archivo: File): void {
-    if (!this.puedeEscribir || !this.empresaSeleccionadaId || this.subiendo) {
+    if (!this.puedeCrear || !this.empresaSeleccionadaId || this.subiendo) {
       return;
     }
     const invalido = validarArchivoDocumental(archivo);
@@ -179,7 +194,7 @@ export class PaginaArchivosComponent implements OnInit, OnDestroy {
   }
 
   descargar(archivo: ArchivoDocumental): void {
-    if (!this.empresaSeleccionadaId || this.descargandoId) {
+    if (!this.puedeDescargar || !this.empresaSeleccionadaId || this.descargandoId) {
       return;
     }
     this.descargandoId = archivo.id;
@@ -201,7 +216,7 @@ export class PaginaArchivosComponent implements OnInit, OnDestroy {
   }
 
   eliminar(archivo: ArchivoDocumental): void {
-    if (!this.puedeEscribir || !this.empresaSeleccionadaId) {
+    if (!this.puedeEliminar || !this.empresaSeleccionadaId) {
       return;
     }
     const datos: DatosConfirmacion = {

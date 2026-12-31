@@ -8,6 +8,7 @@ import type {
   UsuarioAutenticado,
 } from '../../../../nucleo/auth/modelos/usuario-autenticado';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import * as formatoArchivo from '../../../archivos/utilidades/formato-archivo';
 import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
 import { ServicioReportesPdf } from '../../../reportes/servicios/servicio-reportes-pdf';
@@ -71,12 +72,7 @@ describe('PaginaDocumentosComponent', () => {
   };
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: 'u1',
-      nombre_completo: 'Ana',
-      correo: 'ana@empresa.com',
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   beforeEach(async () => {
@@ -99,7 +95,10 @@ describe('PaginaDocumentosComponent', () => {
         { provide: ServicioReportesPdf, useValue: reportesPdf },
         {
           provide: ServicioAutenticacion,
-          useValue: { usuarioActual: usuario.asReadonly() },
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
         },
       ],
     }).compileComponents();

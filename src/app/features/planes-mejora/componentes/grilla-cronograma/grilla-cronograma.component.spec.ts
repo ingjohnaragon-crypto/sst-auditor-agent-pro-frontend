@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import type {
   RolUsuario,
   UsuarioAutenticado,
@@ -34,12 +35,7 @@ describe('GrillaCronogramaComponent', () => {
   ];
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: 'u-1',
-      nombre_completo: 'Ana',
-      correo: 'ana@empresa.com',
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   async function crear(): Promise<void> {
@@ -49,7 +45,10 @@ describe('GrillaCronogramaComponent', () => {
       providers: [
         {
           provide: ServicioAutenticacion,
-          useValue: { usuarioActual: usuario.asReadonly() },
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
         },
       ],
     }).compileComponents();

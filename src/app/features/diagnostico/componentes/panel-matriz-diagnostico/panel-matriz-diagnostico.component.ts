@@ -25,6 +25,8 @@ import {
   ultimaFaseConItems,
   type AvanceFasePhva,
 } from '../../utilidades/avance-por-ciclo';
+import { PLANES_MEJORA_VER } from '../../../../nucleo/auth/constantes-permisos';
+import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { agruparEstandaresPorCiclo } from '../../utilidades/agrupar-estandares-por-ciclo';
 import { BarraAvanceDiagnosticoComponent } from '../barra-avance-diagnostico/barra-avance-diagnostico.component';
 import { BotonFinalizarDiagnosticoComponent } from '../boton-finalizar-diagnostico/boton-finalizar-diagnostico.component';
@@ -52,11 +54,13 @@ import { ResultadoFinalizacionComponent } from '../resultado-finalizacion/result
 })
 export class PanelMatrizDiagnosticoComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly autenticacion = inject(ServicioAutenticacion);
   @Input() estandares: EstandarMinimo[] = [];
   @Input() calificaciones: Record<string, CalificacionEstandar> = {};
   @Input() autoevaluacion: Autoevaluacion | null = null;
   @Input() soloLectura = false;
   @Input() puedeEscribir = true;
+  @Input() puedeFinalizarAccion = true;
   @Input() guardandoIds: readonly string[] = [];
   @Input() finalizando = false;
   @Output() alCalificar = new EventEmitter<{
@@ -108,7 +112,8 @@ export class PanelMatrizDiagnosticoComponent implements OnInit {
     if (
       !autoevaluacion ||
       autoevaluacion.puntaje_total == null ||
-      !autoevaluacion.requiere_plan_mejora
+      !autoevaluacion.requiere_plan_mejora ||
+      !this.autenticacion.tienePermiso(PLANES_MEJORA_VER)
     ) {
       return null;
     }
@@ -120,7 +125,7 @@ export class PanelMatrizDiagnosticoComponent implements OnInit {
   }
 
   get puedeFinalizar(): boolean {
-    return this.puedeEscribir && !this.finalizada && this.calificados >= this.total;
+    return this.puedeFinalizarAccion && !this.finalizada && this.calificados >= this.total;
   }
 
   seleccionarFase(ciclo: CicloPhva): void {

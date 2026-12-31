@@ -1,7 +1,7 @@
-<section class="space-y-3 border-t border-slate-200 pt-4">
+<section *ngIf="puedeVer" class="space-y-3 border-t border-slate-200 pt-4">
   <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Evidencias</p>
 
-  <div *appSiTieneRol="rolesEscritura">
+  <div *appSiTienePermiso="'evidencias.crear'">
     <div
       *ngIf="!readonly"
       class="rounded-2xl border-2 border-dashed px-4 py-5 text-center"
@@ -32,7 +32,12 @@
   <ul *ngIf="evidencias.length > 0" class="space-y-2">
     <li *ngFor="let evidencia of evidencias" class="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-2">
       <span class="truncate text-sm font-semibold text-slate-700">{{ evidencia.nombre_archivo }}</span>
-      <button type="button" class="shrink-0 text-[10px] font-black uppercase tracking-widest text-indigo-600" (click)="abrir(evidencia)">
+      <button
+        *ngIf="puedeDescargar"
+        type="button"
+        class="shrink-0 text-[10px] font-black uppercase tracking-widest text-indigo-600"
+        (click)="abrir(evidencia)"
+      >
         Ver
       </button>
     </li>

@@ -10,6 +10,7 @@ import type {
   UsuarioAutenticado,
 } from '../../../../nucleo/auth/modelos/usuario-autenticado';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import { ServicioEmpresas } from '../../../diagnostico/servicios/servicio-empresas';
 import type { ArchivoDocumental } from '../../modelos';
 import { ServicioArchivosDocumentales } from '../../servicios/servicio-archivos-documentales';
@@ -45,12 +46,7 @@ describe('PaginaArchivosComponent', () => {
   };
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: 'u1',
-      nombre_completo: 'Ana',
-      correo: 'ana@empresa.com',
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   beforeEach(async () => {
@@ -66,7 +62,10 @@ describe('PaginaArchivosComponent', () => {
         { provide: ServicioArchivosDocumentales, useValue: archivosApi },
         {
           provide: ServicioAutenticacion,
-          useValue: { usuarioActual: usuario.asReadonly() },
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
         },
         { provide: ServicioModal, useValue: modalApi },
       ],

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 
 import type { Evidencia } from '../../modelos';
+import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { ServicioEvidencias } from '../../servicios/servicio-evidencias';
 import { VisorEvidenciaComponent } from './visor-evidencia.component';
 
@@ -32,6 +33,10 @@ describe('VisorEvidenciaComponent', () => {
         {
           provide: ServicioEvidencias,
           useValue: { obtenerEnlaceDescarga },
+        },
+        {
+          provide: ServicioAutenticacion,
+          useValue: { tienePermiso: () => true, usuarioActual: () => null },
         },
       ],
     }).compileComponents();
@@ -161,5 +166,31 @@ describe('VisorEvidenciaComponent', () => {
     expect(fixture.componentInstance.url).toBeNull();
     expect(fixture.componentInstance.urlPdf).toBeNull();
     expect(cerrar).toHaveBeenCalled();
+  });
+
+  it('should no pedir el enlace sin evidencias.descargar', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [VisorEvidenciaComponent],
+      providers: [
+        { provide: ServicioEvidencias, useValue: { obtenerEnlaceDescarga } },
+        {
+          provide: ServicioAutenticacion,
+          useValue: { tienePermiso: () => false, usuarioActual: () => null },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(VisorEvidenciaComponent);
+    fixture.componentInstance.evidencia = pdf;
+    fixture.componentInstance.ngOnChanges({
+      evidencia: {
+        currentValue: pdf,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    });
+    expect(obtenerEnlaceDescarga).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.error).toMatch(/permiso/);
   });
 });

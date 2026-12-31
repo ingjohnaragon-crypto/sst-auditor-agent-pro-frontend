@@ -12,9 +12,13 @@ import { forkJoin, Subscription } from 'rxjs';
 
 import { AlertaComponent, BotonComponent } from '@app/shared';
 
-import { ROLES_ESCRITURA_DIAGNOSTICO } from '../../../../nucleo/auth/constantes-roles';
+import {
+  DIAGNOSTICO_CREAR,
+  DIAGNOSTICO_EDITAR,
+  DIAGNOSTICO_FINALIZAR,
+} from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
-import { SiTieneRolDirective } from '../../../../shared/directivas/si-tiene-rol.directive';
+import { SiTienePermisoDirective } from '../../../../shared/directivas/si-tiene-permiso.directive';
 import { PanelMatrizDiagnosticoComponent } from '../../componentes/panel-matriz-diagnostico/panel-matriz-diagnostico.component';
 import { PanelCumplimientoPhvaComponent } from '../../componentes/panel-cumplimiento-phva/panel-cumplimiento-phva.component';
 import { SelectorEmpresaComponent } from '../../componentes/selector-empresa/selector-empresa.component';
@@ -41,7 +45,7 @@ import { mensajeErrorHttp } from '../../utilidades/mensaje-error-http';
     RouterLink,
     AlertaComponent,
     BotonComponent,
-    SiTieneRolDirective,
+    SiTienePermisoDirective,
     SelectorEmpresaComponent,
     PanelMatrizDiagnosticoComponent,
     PanelCumplimientoPhvaComponent,
@@ -59,8 +63,6 @@ export class PaginaDiagnosticoComponent implements OnInit, OnDestroy {
   private readonly autenticacion = inject(ServicioAutenticacion);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly suscripciones = new Subscription();
-
-  readonly rolesEscritura = [...ROLES_ESCRITURA_DIAGNOSTICO];
 
   empresas: Empresa[] = [];
   estandares: EstandarMinimo[] = [];
@@ -100,8 +102,15 @@ export class PaginaDiagnosticoComponent implements OnInit, OnDestroy {
   }
 
   get puedeEscribir(): boolean {
-    const rol = this.autenticacion.usuarioActual()?.rol;
-    return !!rol && this.rolesEscritura.includes(rol);
+    return this.autenticacion.tienePermiso(DIAGNOSTICO_EDITAR);
+  }
+
+  get puedeCrear(): boolean {
+    return this.autenticacion.tienePermiso(DIAGNOSTICO_CREAR);
+  }
+
+  get puedeFinalizar(): boolean {
+    return this.autenticacion.tienePermiso(DIAGNOSTICO_FINALIZAR);
   }
 
   get firmaCalificaciones(): string {
@@ -142,7 +151,7 @@ export class PaginaDiagnosticoComponent implements OnInit, OnDestroy {
   }
 
   iniciar(): void {
-    if (!this.empresaId || !this.puedeEscribir) {
+    if (!this.empresaId || !this.puedeCrear) {
       return;
     }
     this.creando = true;
@@ -178,6 +187,9 @@ export class PaginaDiagnosticoComponent implements OnInit, OnDestroy {
   }
 
   finalizar(): void {
+    if (!this.puedeFinalizar) {
+      return;
+    }
     this.escritura.finalizar();
   }
 }

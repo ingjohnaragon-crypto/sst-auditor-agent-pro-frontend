@@ -14,6 +14,6 @@ valoración del riesgo.
 ## Reglas
 
 - Sin empresa seleccionada no hay llamada al API.
-- Cualquier rol autenticado, incluido `CONSULTA`, puede consultar.
+- La ruta exige `consulta_normativa.ver`.
 - El panel no escribe matriz ni diagnóstico.
 - El navegador no llama al proveedor del modelo ni recibe su clave.

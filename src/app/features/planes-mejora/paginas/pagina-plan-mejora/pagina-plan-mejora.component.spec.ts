@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { usuarioPrueba } from '../../../../nucleo/auth/pruebas/usuario-prueba';
 import type {
   RolUsuario,
   UsuarioAutenticado,
@@ -49,12 +50,7 @@ describe('PaginaPlanMejoraComponent', () => {
   }
 
   function establecerUsuario(rol: RolUsuario): void {
-    usuario.set({
-      id: 'u-1',
-      nombre_completo: 'Ana',
-      correo: 'ana@empresa.com',
-      rol,
-    });
+    usuario.set(usuarioPrueba(rol));
   }
 
   function texto(): string {
@@ -77,7 +73,10 @@ describe('PaginaPlanMejoraComponent', () => {
         },
         {
           provide: ServicioAutenticacion,
-          useValue: { usuarioActual: usuario.asReadonly() },
+          useValue: {
+            usuarioActual: usuario.asReadonly(),
+            tienePermiso: (codigo: string) => usuario()?.permisos.includes(codigo) ?? false,
+          },
         },
       ],
     }).compileComponents();
@@ -584,5 +583,46 @@ describe('PaginaPlanMejoraComponent', () => {
     expect(obtenerPorAutoevaluacion).toHaveBeenCalledTimes(1);
     expect(texto()).toContain('Inspección');
     expect(texto()).toContain('No se pudo quitar.');
+  });
+
+  it('should no mutar el plan sin permisos de escritura', async () => {
+    establecerUsuario('CONSULTA');
+    obtenerPorId.mockReturnValue(of(autoevaluacion(true)));
+    obtenerPorAutoevaluacion.mockReturnValue(
+      of(
+        plan([
+          {
+            id: 'act-1',
+            descripcion: 'Inspección',
+            responsable: 'Ana',
+            indicador: 'Cobertura',
+            meses: [1],
+          },
+        ])
+      )
+    );
+    await crear();
+    fixture.componentInstance.guardar({
+      id: 'act-1',
+      descripcion: 'Inspección',
+      responsable: 'Ana',
+      indicador: 'Cobertura',
+      meses: [1],
+    });
+    fixture.componentInstance.agregar();
+    fixture.componentInstance.cambiarMes({
+      actividad: {
+        id: 'act-1',
+        descripcion: 'Inspección',
+        responsable: 'Ana',
+        indicador: 'Cobertura',
+        meses: [1],
+      },
+      mes: 2,
+    });
+    fixture.componentInstance.quitar('act-1');
+    expect(actualizarActividad).not.toHaveBeenCalled();
+    expect(agregarActividad).not.toHaveBeenCalled();
+    expect(quitarActividad).not.toHaveBeenCalled();
   });
 });

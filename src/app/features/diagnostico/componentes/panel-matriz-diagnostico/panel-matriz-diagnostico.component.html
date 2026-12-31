@@ -33,7 +33,7 @@
     (alSeleccionar)="seleccionarFase($event)"
   />
   <app-boton-finalizar-diagnostico
-    *ngIf="puedeEscribir && !finalizada && esUltimaFase"
+    *ngIf="puedeFinalizarAccion && !finalizada && esUltimaFase"
     [deshabilitado]="!puedeFinalizar"
     [cargando]="finalizando"
     (alFinalizar)="alFinalizar.emit()"
