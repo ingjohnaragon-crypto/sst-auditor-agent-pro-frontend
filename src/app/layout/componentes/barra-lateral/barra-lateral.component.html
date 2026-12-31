@@ -11,18 +11,7 @@
       class="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-marca text-white shadow-xl shadow-indigo-950/30"
       aria-hidden="true"
     >
-      <svg
-        class="h-7 w-7"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M20 13c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V5l8-3 8 3v8Z" />
-        <path d="m9 12 2 2 4-4" />
-      </svg>
+      <ng-icon name="phosphorHardHat" size="28" />
     </span>
     <span class="hidden text-lg font-black uppercase tracking-tight text-white md:block">
       SST-Audit <span class="text-indigo-500">Pro</span>
@@ -38,120 +27,7 @@
       class="group flex items-center justify-center gap-4 rounded-2xl p-4 text-slate-500 transition hover:bg-slate-800/80 hover:text-white md:justify-start"
       [attr.aria-label]="enlace.aria"
     >
-      <ng-container [ngSwitch]="enlace.ruta">
-        <svg
-          *ngSwitchCase="'/dashboard'"
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <rect x="3" y="3" width="7" height="7" rx="1" />
-          <rect x="14" y="3" width="7" height="7" rx="1" />
-          <rect x="3" y="14" width="7" height="7" rx="1" />
-          <rect x="14" y="14" width="7" height="7" rx="1" />
-        </svg>
-        <svg
-          *ngSwitchCase="'/matriz-riesgos'"
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M4 4h16v16H4z" />
-          <path d="M4 10h16M10 4v16" />
-          <path d="m13 15 2 2 4-4" />
-        </svg>
-        <svg
-          *ngSwitchCase="'/diagnostico'"
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M9 11l3 3L22 4" />
-          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-        </svg>
-        <svg
-          *ngSwitchCase="'/archivos'"
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-          <path d="M14 2v6h6" />
-          <path d="M16 13H8" />
-          <path d="M16 17H8" />
-          <path d="M10 9H8" />
-        </svg>
-        <svg
-          *ngSwitchCase="'/documentos'"
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-          <path d="M8 7h8" />
-          <path d="M8 11h8" />
-          <path d="M8 15h5" />
-        </svg>
-        <svg
-          *ngSwitchCase="'/indicadores'"
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M4 19V5" />
-          <path d="M4 19h16" />
-          <path d="M8 15v-4" />
-          <path d="M12 15V8" />
-          <path d="M16 15v-6" />
-        </svg>
-        <svg
-          *ngSwitchCase="'/accesos'"
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-        <svg
-          *ngSwitchDefault
-          class="h-5 w-5 shrink-0"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-          <path d="M8 7h8" />
-          <path d="M8 11h6" />
-        </svg>
-      </ng-container>
+      <ng-icon [name]="enlace.icono" size="20" class="shrink-0" aria-hidden="true" />
       <span class="hidden text-xs font-black uppercase tracking-widest md:block">
         {{ enlace.etiqueta }}
       </span>

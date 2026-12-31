@@ -84,16 +84,7 @@
         [subtitulo]="subtituloPuntaje0312"
         color="indigo"
       >
-        <svg
-          class="h-5 w-5 text-indigo-600"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M3 3v18h18" />
-          <path d="m7 16 4-5 4 3 5-7" />
-        </svg>
+        <ng-icon name="phosphorSealCheck" size="20" class="text-indigo-600" />
       </app-tarjeta-resumen>
 
       <app-tarjeta-resumen
@@ -102,16 +93,7 @@
         [subtitulo]="subtituloAutoevaluaciones"
         color="emerald"
       >
-        <svg
-          class="h-5 w-5 text-emerald-600"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M9 11l3 3L22 4" />
-          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-        </svg>
+        <ng-icon name="phosphorClipboardText" size="20" class="text-emerald-600" />
       </app-tarjeta-resumen>
 
       <a
@@ -131,17 +113,7 @@
           [subtitulo]="subtituloPlanes"
           color="amber"
         >
-          <svg
-            class="h-5 w-5 text-amber-600"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M12 2v20" />
-            <path d="m17 5-5-3-5 3" />
-            <path d="m17 19-5 3-5-3" />
-          </svg>
+          <ng-icon name="phosphorWrench" size="20" class="text-amber-600" />
         </app-tarjeta-resumen>
       </ng-template>
 
@@ -151,16 +123,7 @@
         [subtitulo]="autenticacion.usuarioActual()?.correo ?? 'Perfil autenticado'"
         color="sky"
       >
-        <svg
-          class="h-5 w-5 text-sky-600"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 22a8 8 0 0 1 16 0" />
-        </svg>
+        <ng-icon name="phosphorUserCircle" size="20" class="text-sky-600" />
       </app-tarjeta-resumen>
     </div>
   </div>
@@ -171,16 +134,7 @@
     <article class="sst-superficie p-6 md:p-8">
       <div class="mb-6 flex items-center gap-3">
         <span class="rounded-xl bg-indigo-50 p-2.5 text-indigo-600" aria-hidden="true">
-          <svg
-            class="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
-          </svg>
+          <ng-icon name="phosphorSquaresFour" size="20" />
         </span>
         <div>
           <h2 class="text-sm font-black uppercase tracking-widest text-slate-800">

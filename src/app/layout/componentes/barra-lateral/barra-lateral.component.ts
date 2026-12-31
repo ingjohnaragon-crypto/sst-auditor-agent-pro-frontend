@@ -1,14 +1,17 @@
-import { NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault } from '@angular/common';
+import { NgFor } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
 
 import { ENLACES_MENU } from '../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../nucleo/auth/servicio-autenticacion';
+import { ICONOS_SST } from '../../../shared/iconos/iconos-sst';
 
 @Component({
   selector: 'app-barra-lateral',
   standalone: true,
-  imports: [NgFor, NgIf, NgSwitch, NgSwitchCase, NgSwitchDefault, RouterLink, RouterLinkActive],
+  imports: [NgFor, NgIconComponent, RouterLink, RouterLinkActive],
+  providers: [provideIcons(ICONOS_SST)],
   templateUrl: './barra-lateral.component.html',
   styleUrls: ['./barra-lateral.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

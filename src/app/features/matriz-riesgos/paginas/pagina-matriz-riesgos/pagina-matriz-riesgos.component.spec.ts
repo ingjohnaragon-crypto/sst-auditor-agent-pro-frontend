@@ -69,6 +69,14 @@ describe("PaginaMatrizRiesgosComponent", () => {
               nivel_riesgo: 0,
               interpretacion_nr: "IV",
               aceptabilidad: "ACEPTABLE",
+              detalle_vigencias: [
+                {
+                  codigo: "gtc45.nd",
+                  vigencia_id: "vig-gtc",
+                  vigencia_desde: "2012-01-01",
+                  vigencia_hasta: null,
+                },
+              ],
               fecha_creacion: "2026-01-01",
               fecha_actualizacion: "2026-01-01",
             },
@@ -210,6 +218,14 @@ describe("PaginaMatrizRiesgosComponent", () => {
     respuestaEmpresaA.next({ empresa_id: "empresa-a", procesos: matriz.procesos });
 
     expect(fixture.componentInstance.matriz?.empresa_id).toBe("empresa-b");
+  });
+
+  it("should pintar la vigencia congelada de la evaluación", async () => {
+    await crearComponente();
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? "";
+    expect(texto).toContain("gtc45.nd");
+    expect(texto).toContain("2012-01-01");
+    expect(texto).toContain("abierta");
   });
 
   it("should reconocer los permisos de escritura", async () => {

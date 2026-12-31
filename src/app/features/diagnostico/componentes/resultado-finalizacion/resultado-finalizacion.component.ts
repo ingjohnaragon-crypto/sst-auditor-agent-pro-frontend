@@ -12,4 +12,5 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 export class ResultadoFinalizacionComponent {
   @Input() puntajeTotal: string | null = null;
   @Input() requierePlanMejora = false;
+  @Input() umbralPlanMejora: string | null = null;
 }

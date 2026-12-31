@@ -1,0 +1,13 @@
+<section class="rounded-panel border border-slate-200 bg-white p-5 shadow-sm">
+  <h2 class="text-lg font-black text-slate-900">Vigencia activa</h2>
+  <p *ngIf="vigenciaDesde" class="mt-2 text-sm text-slate-600">
+    Desde {{ vigenciaDesde }}
+    <span *ngIf="vigenciaHasta"> hasta {{ vigenciaHasta }}</span>
+    <span *ngIf="!vigenciaHasta"> (abierta)</span>
+  </p>
+  <p *ngIf="!vigenciaDesde" class="mt-2 text-sm text-slate-600">No hay vigencia activa.</p>
+  <pre
+    class="mt-4 overflow-x-auto rounded-control bg-slate-50 p-4 text-xs text-slate-800"
+    aria-label="Valor de la vigencia en solo lectura"
+  >{{ valorFormateado }}</pre>
+</section>

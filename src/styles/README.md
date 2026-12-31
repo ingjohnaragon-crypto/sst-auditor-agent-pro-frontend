@@ -18,3 +18,6 @@ La fuente única del lenguaje visual está en:
 Tailwind continúa siendo la herramienta principal para layout y responsive. Los
 tokens garantizan consistencia y evitan que cada feature invente una paleta o
 medidas diferentes.
+
+`ng-icon` se muestra como `inline-flex` para alinear los glifos Phosphor con
+el texto de menús, botones y tarjetas.

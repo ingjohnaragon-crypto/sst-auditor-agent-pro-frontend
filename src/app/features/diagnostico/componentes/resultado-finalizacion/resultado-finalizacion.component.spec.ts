@@ -10,8 +10,12 @@ describe('ResultadoFinalizacionComponent', () => {
     const fixture = TestBed.createComponent(ResultadoFinalizacionComponent);
     fixture.componentInstance.puntajeTotal = '72.50';
     fixture.componentInstance.requierePlanMejora = true;
+    fixture.componentInstance.umbralPlanMejora = '80.00';
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('72.50');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Requiere plan de mejora');
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('72.50');
+    expect(texto).toContain('Requiere plan de mejora');
+    expect(texto).toContain('umbral 80.00 %');
+    expect(texto).not.toContain('umbral 85 %');
   });
 });

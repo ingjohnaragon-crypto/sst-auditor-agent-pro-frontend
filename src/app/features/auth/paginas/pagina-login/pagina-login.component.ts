@@ -2,15 +2,18 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { finalize } from 'rxjs';
 
 import { resolverUrlRetorno } from '../../../../nucleo/auth/resolver-url-retorno';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
+import { ICONOS_SST } from '../../../../shared/iconos/iconos-sst';
 
 @Component({
   selector: 'app-pagina-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, NgIconComponent, ReactiveFormsModule],
+  providers: [provideIcons(ICONOS_SST)],
   templateUrl: './pagina-login.component.html',
   styleUrls: ['./pagina-login.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

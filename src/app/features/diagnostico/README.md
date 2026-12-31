@@ -50,4 +50,5 @@ Decimales como `string`. El cliente no recalcula el puntaje 0312.
 - La matriz se recorre por fases PHVA (Planear → Hacer → Verificar → Actuar): una etapa a la vez, con stepper y Continuar / Fase anterior.
 - Observaciones: debounce 400 ms; el resultado dispara PUT inmediato.
 - Vacío de empresas: mensaje orientativo (alta de empresas fuera de alcance).
-- Cumplimiento PHVA: 4 barras CSS (`porcentaje_cumplimiento` del API), brecha por fase y al umbral 85 %. Sin librería de charts. Estados carga / vacío (sin HTTP) / error / listo.
+- Cumplimiento PHVA: 4 barras CSS (`porcentaje_cumplimiento` del API), brecha por fase y el umbral `umbral_plan_mejora` del API. El resultado de finalización muestra ese mismo umbral. Sin librería de charts. Estados carga / vacío (sin HTTP) / error / listo.
+- El detalle muestra `detalle_vigencias` de la autoevaluación (código y fechas). Reabrir no pide un recálculo.

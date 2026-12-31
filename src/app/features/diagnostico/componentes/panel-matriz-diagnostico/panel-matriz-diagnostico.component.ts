@@ -63,6 +63,7 @@ export class PanelMatrizDiagnosticoComponent implements OnInit {
   @Input() puedeFinalizarAccion = true;
   @Input() guardandoIds: readonly string[] = [];
   @Input() finalizando = false;
+  @Input() umbralPlanMejora: string | null = null;
   @Output() alCalificar = new EventEmitter<{
     estandarId: string;
     resultado: ResultadoCalificacion;

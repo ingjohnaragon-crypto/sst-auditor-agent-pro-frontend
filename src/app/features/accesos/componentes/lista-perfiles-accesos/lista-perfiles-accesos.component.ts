@@ -1,14 +1,17 @@
 import { NgFor, NgIf } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
 
 import { BotonComponent } from '@app/shared';
 
+import { ICONOS_SST } from '../../../../shared/iconos/iconos-sst';
 import type { PerfilAcceso } from '../../modelos';
 
 @Component({
   selector: 'app-lista-perfiles-accesos',
   standalone: true,
-  imports: [NgFor, NgIf, BotonComponent],
+  imports: [NgFor, NgIf, NgIconComponent, BotonComponent],
+  providers: [provideIcons(ICONOS_SST)],
   templateUrl: './lista-perfiles-accesos.component.html',
   styleUrls: ['./lista-perfiles-accesos.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

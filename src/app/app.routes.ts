@@ -15,6 +15,7 @@ import {
   INDICADORES_VER,
   INICIO_VER,
   MATRIZ_RIESGOS_VER,
+  PARAMETRICAS_VER,
   PLANES_MEJORA_VER,
 } from './nucleo/auth/constantes-permisos';
 
@@ -122,6 +123,27 @@ export const rutasApp: Routes = [
           import('./features/consulta-normativa/paginas/pagina-consulta-normativa/pagina-consulta-normativa.component').then(
             (modulo) => modulo.PaginaConsultaNormativaComponent
           ),
+      },
+      {
+        path: 'parametricas',
+        canActivate: [guardPermiso],
+        data: { permiso: PARAMETRICAS_VER },
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/parametricas/paginas/pagina-parametricas/pagina-parametricas.component').then(
+                (modulo) => modulo.PaginaParametricasComponent
+              ),
+          },
+          {
+            path: ':codigo',
+            loadComponent: () =>
+              import('./features/parametricas/paginas/pagina-detalle-parametrica/pagina-detalle-parametrica.component').then(
+                (modulo) => modulo.PaginaDetalleParametricaComponent
+              ),
+          },
+        ],
       },
       {
         path: 'accesos',

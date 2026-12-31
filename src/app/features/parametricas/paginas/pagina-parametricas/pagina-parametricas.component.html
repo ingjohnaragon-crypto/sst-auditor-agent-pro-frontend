@@ -1,0 +1,29 @@
+<main class="mx-auto max-w-7xl space-y-6">
+  <header>
+    <p class="sst-etiqueta">Administración</p>
+    <h1 class="mt-2 text-3xl font-black tracking-tight text-slate-900">Paramétricas</h1>
+    <p class="mt-2 max-w-3xl text-sm text-slate-600">
+      Consulta las vigencias de GTC 45, la Resolución 0312 e indicadores. El cálculo sigue en el
+      backend.
+    </p>
+  </header>
+
+  <app-alerta
+    *ngIf="mensajeError"
+    tipo="error"
+    titulo="No fue posible completar la operación"
+    [mensaje]="mensajeError"
+    [cerrable]="true"
+    (alCerrar)="mensajeError = ''"
+  />
+
+  <app-tabla-parametricas-norma
+    *ngFor="let grupo of grupos; trackBy: trackGrupo"
+    [norma]="grupo.norma"
+    [parametros]="grupo.parametros"
+    [cargando]="cargando"
+    (alVerDetalle)="verDetalle($event)"
+  />
+
+  <p *ngIf="cargando && grupos.length === 0" class="text-sm text-slate-500">Cargando parámetros…</p>
+</main>

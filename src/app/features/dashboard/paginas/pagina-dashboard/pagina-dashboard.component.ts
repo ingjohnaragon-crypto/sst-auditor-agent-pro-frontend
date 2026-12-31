@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { FormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { NgIconComponent, provideIcons } from '@ng-icons/core';
 import { Subscription } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
@@ -32,6 +33,7 @@ import {
 } from '../../../../nucleo/auth/constantes-permisos';
 import { ServicioAutenticacion } from '../../../../nucleo/auth/servicio-autenticacion';
 import { SiTienePermisoDirective } from '../../../../shared/directivas/si-tiene-permiso.directive';
+import { ICONOS_SST } from '../../../../shared/iconos/iconos-sst';
 import { dispararDescargaBlob } from '../../../archivos/utilidades/formato-archivo';
 import { mensajeErrorHttp as mensajeErrorDescarga } from '../../../archivos/utilidades/mensaje-error-http';
 import { PanelCumplimientoPhvaComponent } from '../../../diagnostico/componentes/panel-cumplimiento-phva/panel-cumplimiento-phva.component';
@@ -63,6 +65,7 @@ import { ServicioResumenHome } from '../../servicios/servicio-resumen-home';
     NgIf,
     NgFor,
     NgTemplateOutlet,
+    NgIconComponent,
     FormsModule,
     SiTienePermisoDirective,
     TarjetaResumenComponent,
@@ -73,6 +76,7 @@ import { ServicioResumenHome } from '../../servicios/servicio-resumen-home';
     FormularioDinamicoComponent,
     PanelCumplimientoPhvaComponent,
   ],
+  providers: [provideIcons(ICONOS_SST)],
   templateUrl: './pagina-dashboard.component.html',
   styleUrls: ['./pagina-dashboard.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,

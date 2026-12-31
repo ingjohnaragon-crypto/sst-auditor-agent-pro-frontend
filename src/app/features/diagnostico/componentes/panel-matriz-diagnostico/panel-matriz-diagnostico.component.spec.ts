@@ -110,6 +110,27 @@ describe('PanelMatrizDiagnosticoComponent', () => {
     expect((otro.nativeElement as HTMLElement).querySelector('a[href="/planes-mejora/ae-9"]')).toBeTruthy();
   });
 
+  it('should mostrar el umbral recibido en el resultado de finalizacion', () => {
+    const otro = TestBed.createComponent(PanelMatrizDiagnosticoComponent);
+    otro.componentRef.setInput('estandares', estandares);
+    otro.componentRef.setInput('umbralPlanMejora', '80.00');
+    otro.componentRef.setInput('autoevaluacion', {
+      id: 'ae-9',
+      empresa_id: 'e-1',
+      usuario_id: 'u-1',
+      fecha: '2026-09-19',
+      puntaje_total: '70.00',
+      requiere_plan_mejora: true,
+      calificaciones: [],
+      fecha_creacion: '2026-09-19T10:00:00Z',
+      fecha_actualizacion: '2026-09-19T10:00:00Z',
+    });
+    otro.detectChanges();
+    const texto = (otro.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('umbral 80.00 %');
+    expect(texto).not.toContain('umbral 85 %');
+  });
+
   it('should no enlazar el plan cuando la autoevaluacion sigue en borrador', () => {
     const otro = TestBed.createComponent(PanelMatrizDiagnosticoComponent);
     otro.componentRef.setInput('estandares', estandares);

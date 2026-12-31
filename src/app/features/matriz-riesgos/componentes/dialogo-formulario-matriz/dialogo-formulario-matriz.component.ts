@@ -1,17 +1,20 @@
 import { NgFor, NgIf } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  OnInit,
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { HttpErrorResponse } from '@angular/common/http';
 import { AlertaComponent, BotonComponent } from '@app/shared';
 
+import { mensajeErrorHttp } from '../../../archivos/utilidades/mensaje-error-http';
+import { ServicioParametricas } from '../../../parametricas/servicios/servicio-parametricas';
 import type {
   ClasificacionPeligro,
   NivelConsecuencia,
@@ -27,6 +30,7 @@ import type {
 } from '../../modelos';
 import { ServicioAsistenciaRiesgo } from '../../servicios/servicio-asistencia-riesgo';
 import { ServicioCalculoRiesgoGtc45 } from '../../servicios/servicio-calculo-riesgo-gtc45';
+import { construirEscalasGtc45 } from '../../utilidades/construir-escalas-gtc45';
 import { SemaforoRiesgoComponent } from '../semaforo-riesgo/semaforo-riesgo.component';
 
 const TEXTO_CON_CONTENIDO = Validators.pattern(/\S/);
@@ -63,13 +67,14 @@ export type ResultadoFormularioMatriz =
   styleUrls: ['./dialogo-formulario-matriz.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DialogoFormularioMatrizComponent {
+export class DialogoFormularioMatrizComponent implements OnInit {
   readonly datos = inject<DatosFormularioMatriz>(DIALOG_DATA);
   private readonly dialogo = inject(
     DialogRef<ResultadoFormularioMatriz | undefined, DialogoFormularioMatrizComponent>,
   );
   private readonly calculo = inject(ServicioCalculoRiesgoGtc45);
   private readonly asistencia = inject(ServicioAsistenciaRiesgo);
+  private readonly parametricas = inject(ServicioParametricas);
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly clasificaciones: Array<{ valor: ClasificacionPeligro; etiqueta: string }> = [
@@ -90,15 +95,17 @@ export class DialogoFormularioMatrizComponent {
     { valor: 'EPP', etiqueta: 'Equipo de protección personal (EPP)' },
   ];
 
-  readonly ndValidos = [10, 6, 2, 0];
-  readonly neValidos = [4, 3, 2, 1];
-  readonly ncValidos = [100, 60, 25, 10];
+  ndValidos: number[] = [];
+  neValidos: number[] = [];
+  ncValidos: number[] = [];
 
   preview: ResultadoCalculoGtc45 | null = null;
   justificacionSugerencia = '';
   sugerenciaPendiente = false;
   pidiendoSugerencia = false;
   mensajeErrorSugerencia = '';
+  cargandoEscalas = false;
+  mensajeErrorEscalas = '';
 
   get puedePedirSugerencia(): boolean {
     return (
@@ -148,11 +155,16 @@ export class DialogoFormularioMatrizComponent {
 
   constructor() {
     if (this.datos.tipo === 'evaluacion') {
-      this.actualizarPreview();
       this.formulario.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
         this.actualizarPreview();
         this.cdr.markForCheck();
       });
+    }
+  }
+
+  ngOnInit(): void {
+    if (this.datos.tipo === 'evaluacion') {
+      this.cargarEscalas();
     }
   }
 
@@ -240,6 +252,40 @@ export class DialogoFormularioMatrizComponent {
 
   cancelar(): void {
     this.dialogo.close(undefined);
+  }
+
+  private cargarEscalas(): void {
+    this.cargandoEscalas = true;
+    this.mensajeErrorEscalas = '';
+    this.calculo.limpiarEscalas();
+    this.preview = null;
+    this.cdr.markForCheck();
+    this.parametricas.listarVigentes('GTC45').subscribe({
+      next: (vigentes) => {
+        try {
+          const escalas = construirEscalasGtc45(vigentes);
+          this.calculo.cargarEscalas(escalas);
+          this.ndValidos = escalas.nd;
+          this.neValidos = escalas.ne;
+          this.ncValidos = escalas.nc;
+          this.actualizarPreview();
+        } catch (error) {
+          this.mensajeErrorEscalas =
+            error instanceof Error
+              ? error.message
+              : 'No fue posible leer las escalas GTC 45 vigentes.';
+          this.preview = null;
+        }
+        this.cargandoEscalas = false;
+        this.cdr.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.mensajeErrorEscalas = mensajeErrorHttp(error);
+        this.preview = null;
+        this.cargandoEscalas = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   private actualizarPreview(): void {

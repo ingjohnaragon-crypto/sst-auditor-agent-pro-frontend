@@ -37,4 +37,6 @@ rutas hijas agregan `guardPermiso` con el permiso de su funcionalidad.
 Se adapta el shell del mockup
 [sst-audit-pro-mckp](https://github.com/ingjohnaragon-crypto/sst-audit-pro-mckp)
 a Angular standalone y Tailwind: fondo slate, sidebar oscura, acento indigo y
-tipografía Inter. Los iconos son SVG locales para evitar dependencias nuevas.
+tipografía Inter. Los iconos usan Phosphor vía `@ng-icons`, con un glifo
+distinto por módulo (casa, advertencia, botiquín, carpeta, libros, gráfica,
+consulta normativa, deslizadores y usuarios).

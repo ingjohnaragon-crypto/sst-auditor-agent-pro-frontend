@@ -40,7 +40,18 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
     fecha_creacion: '2026-09-19T10:00:00Z',
     fecha_actualizacion: '2026-09-19T10:00:00Z',
   };
-  const finalizada: Autoevaluacion = { ...borrador, puntaje_total: '90.00' };
+  const finalizada: Autoevaluacion = {
+    ...borrador,
+    puntaje_total: '90.00',
+    detalle_vigencias: [
+      {
+        codigo: 'res312.pesos',
+        vigencia_id: 'vig-1',
+        vigencia_desde: '2019-01-01',
+        vigencia_hasta: null,
+      },
+    ],
+  };
   const calificar = jest.fn();
   const finalizar = jest.fn();
   const obtenerPorId = jest.fn();
@@ -197,6 +208,15 @@ describe('PaginaDetalleDiagnosticoComponent', () => {
     const fixture = await crearComponente(borrador);
     fixture.componentInstance.finalizar();
     expect(finalizar).not.toHaveBeenCalled();
+  });
+
+  it('should pintar la vigencia congelada en el detalle', async () => {
+    const fixture = await crearComponente(finalizada);
+    const texto = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(texto).toContain('Vigencia de cálculo');
+    expect(texto).toContain('res312.pesos');
+    expect(texto).toContain('2019-01-01');
+    expect(texto).toContain('abierta');
   });
 
   it('should no descargar evaluación inicial si aún no está finalizada', async () => {
