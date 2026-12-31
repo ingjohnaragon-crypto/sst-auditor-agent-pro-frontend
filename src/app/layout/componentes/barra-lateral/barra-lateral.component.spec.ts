@@ -46,6 +46,11 @@ describe("BarraLateralComponent", () => {
 
     expect(inicio?.getAttribute("href")).toBe("/dashboard");
     expect((fixture.nativeElement as HTMLElement).textContent).toContain("Inicio");
+    expect(inicio?.querySelector("ng-icon svg")).toBeTruthy();
+    expect(
+      fixture.componentInstance.enlacesVisibles().find((enlace) => enlace.ruta === "/dashboard")
+        ?.icono
+    ).toBe("phosphorHouse");
   });
 
   it("should resaltar el enlace activo al navegar al dashboard", async () => {
@@ -67,6 +72,11 @@ describe("BarraLateralComponent", () => {
 
     expect(diagnostico?.getAttribute("href")).toBe("/diagnostico");
     expect(diagnostico?.textContent).toContain("Diagnóstico");
+    expect(diagnostico?.querySelector("ng-icon svg")).toBeTruthy();
+    expect(
+      fixture.componentInstance.enlacesVisibles().find((enlace) => enlace.ruta === "/diagnostico")
+        ?.icono
+    ).toBe("phosphorFirstAidKit");
   });
 
   it("should mostrar el acceso a la matriz de riesgos", () => {
@@ -76,6 +86,12 @@ describe("BarraLateralComponent", () => {
 
     expect(matriz?.getAttribute("href")).toBe("/matriz-riesgos");
     expect(matriz?.textContent).toContain("Matriz de riesgos");
+    expect(matriz?.querySelector("ng-icon svg")).toBeTruthy();
+    expect(
+      fixture.componentInstance
+        .enlacesVisibles()
+        .find((enlace) => enlace.ruta === "/matriz-riesgos")?.icono
+    ).toBe("phosphorWarning");
   });
 
   it("should resaltar la matriz al navegar a su ruta", async () => {
@@ -141,6 +157,11 @@ describe("BarraLateralComponent", () => {
       'a[aria-label="Paramétricas"]'
     );
     expect(parametricas?.getAttribute("href")).toBe("/parametricas");
+    expect(parametricas?.querySelector("ng-icon svg")).toBeTruthy();
+    expect(
+      fixture.componentInstance.enlacesVisibles().find((enlace) => enlace.ruta === "/parametricas")
+        ?.icono
+    ).toBe("phosphorSlidersHorizontal");
   });
 
   it("should ocultar accesos sin accesos.administrar", () => {

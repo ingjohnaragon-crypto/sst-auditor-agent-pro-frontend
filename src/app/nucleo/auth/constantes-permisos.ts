@@ -48,36 +48,71 @@ export interface EnlaceMenu {
   etiqueta: string;
   aria: string;
   permiso: string;
+  icono: string;
 }
 
 export const ENLACES_MENU: readonly EnlaceMenu[] = [
-  { ruta: '/dashboard', etiqueta: 'Inicio', aria: 'Inicio', permiso: INICIO_VER },
+  {
+    ruta: '/dashboard',
+    etiqueta: 'Inicio',
+    aria: 'Inicio',
+    permiso: INICIO_VER,
+    icono: 'phosphorHouse',
+  },
   {
     ruta: '/matriz-riesgos',
     etiqueta: 'Matriz de riesgos',
     aria: 'Matriz de riesgos',
     permiso: MATRIZ_RIESGOS_VER,
+    icono: 'phosphorWarning',
   },
-  { ruta: '/diagnostico', etiqueta: 'Diagnóstico', aria: 'Diagnóstico', permiso: DIAGNOSTICO_VER },
-  { ruta: '/archivos', etiqueta: 'Archivos', aria: 'Archivos', permiso: ARCHIVOS_VER },
-  { ruta: '/documentos', etiqueta: 'Documentos', aria: 'Documentos PHVA', permiso: DOCUMENTOS_VER },
-  { ruta: '/indicadores', etiqueta: 'Indicadores', aria: 'Indicadores', permiso: INDICADORES_VER },
+  {
+    ruta: '/diagnostico',
+    etiqueta: 'Diagnóstico',
+    aria: 'Diagnóstico',
+    permiso: DIAGNOSTICO_VER,
+    icono: 'phosphorFirstAidKit',
+  },
+  {
+    ruta: '/archivos',
+    etiqueta: 'Archivos',
+    aria: 'Archivos',
+    permiso: ARCHIVOS_VER,
+    icono: 'phosphorFolderOpen',
+  },
+  {
+    ruta: '/documentos',
+    etiqueta: 'Documentos',
+    aria: 'Documentos PHVA',
+    permiso: DOCUMENTOS_VER,
+    icono: 'phosphorBooks',
+  },
+  {
+    ruta: '/indicadores',
+    etiqueta: 'Indicadores',
+    aria: 'Indicadores',
+    permiso: INDICADORES_VER,
+    icono: 'phosphorChartLineUp',
+  },
   {
     ruta: '/consulta-normativa',
     etiqueta: 'Consulta',
     aria: 'Consulta normativa',
     permiso: CONSULTA_NORMATIVA_VER,
+    icono: 'phosphorBookOpenText',
   },
   {
     ruta: '/parametricas',
     etiqueta: 'Paramétricas',
     aria: 'Paramétricas',
     permiso: PARAMETRICAS_VER,
+    icono: 'phosphorSlidersHorizontal',
   },
   {
     ruta: '/accesos',
     etiqueta: 'Accesos',
     aria: 'Accesos',
     permiso: ACCESOS_ADMINISTRAR,
+    icono: 'phosphorUsersThree',
   },
 ];

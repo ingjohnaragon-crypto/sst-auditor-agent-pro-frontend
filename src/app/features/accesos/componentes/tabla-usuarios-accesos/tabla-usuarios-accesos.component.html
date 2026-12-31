@@ -35,17 +35,7 @@
         <td class="whitespace-nowrap px-4 py-3">
           <div class="flex flex-nowrap items-center justify-end gap-2">
             <app-boton variante="secundario" tamano="sm" (alHacerClic)="alEditar.emit(usuario)">
-              <svg
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path d="M12 20h9" />
-                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-              </svg>
+              <ng-icon name="phosphorPencilSimple" size="16" aria-hidden="true" />
               <span class="sr-only">Editar</span>
             </app-boton>
             <app-boton
@@ -53,32 +43,18 @@
               tamano="sm"
               (alHacerClic)="alCambiarEstado.emit(usuario)"
             >
-              <svg
+              <ng-icon
                 *ngIf="usuario.activo"
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
+                name="phosphorUserMinus"
+                size="16"
                 aria-hidden="true"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="m17 8 5 5M22 8l-5 5" />
-              </svg>
-              <svg
+              />
+              <ng-icon
                 *ngIf="!usuario.activo"
-                class="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
+                name="phosphorUserCheck"
+                size="16"
                 aria-hidden="true"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="m16 11 2 2 4-4" />
-              </svg>
+              />
               <span class="sr-only">{{ usuario.activo ? 'Desactivar' : 'Activar' }}</span>
             </app-boton>
           </div>
